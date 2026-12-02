@@ -6,8 +6,8 @@ export default function Footer() {
   return (
     <footer className="mt-16 bg-brand-950 text-brand-100">
       <div className="sun-strip" />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        <div>
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:gap-10 sm:px-6 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sun-300 to-sun-400 text-xl">⛰️</span>
             <span className="font-display text-lg font-bold text-white">PakSafar</span>
@@ -32,7 +32,7 @@ export default function Footer() {
             <li><Link className="hover:text-white" to="/trips/neelum-valley">Neelum Valley</Link></li>
           </ul>
         </div>
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <h4 className="font-display font-semibold text-sun-400">Payments</h4>
           <p className="mt-3 text-sm leading-relaxed text-brand-100/80">JazzCash • Easypaisa • Bank Transfer • Card (Stripe test mode). All prices in PKR.</p>
           <p className="mt-3 text-sm text-brand-100/80">Support: hello@paksafar.pk</p>

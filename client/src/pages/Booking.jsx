@@ -244,7 +244,7 @@ export default function Booking() {
         {/* SUMMARY */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="card overflow-hidden">
-            <img {...(trip.images && trip.images[0] ? { src: trip.images[0], alt: trip.name, loading: 'lazy', onError: (e) => { e.currentTarget.onerror = null; e.currentTarget.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#0A223C"/></svg>'); } } : {})} className="h-44 w-full object-cover" />
+            <img {...(trip.images && trip.images[0] ? { src: trip.images[0], alt: trip.name, loading: 'lazy', onError: (e) => { e.currentTarget.onerror = null; e.currentTarget.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#0B192C"/></svg>'); } } : {})} className="h-44 w-full object-cover" />
             <div className="p-5">
               <h3 className="font-display text-lg font-bold">{trip.name}</h3>
               <p className="text-sm text-slate-500">{trip.province} • {trip.days} days</p>

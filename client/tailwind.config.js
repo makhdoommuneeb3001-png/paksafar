@@ -5,16 +5,18 @@ export default {
     extend: {
       screens: { xs: '380px', '3xl': '1920px' },
       colors: {
-        // PakSafar identity v2 — Jaka's direction (from his reference image,
-        // colours sampled from the image itself):
-        //   DEEP NAVY #0A223C  +  BRIGHT YELLOW #FDE428  +  white bold type.
-        // `brand` IS the navy scale, so every existing brand-* class is navy.
-        // `sun` is the yellow accent scale. No green / terracotta / pink left.
-        brand: { 50: '#EEF2F8', 100: '#D9E2F0', 200: '#B3C6DE', 300: '#8AA5C9', 400: '#5C7FAE', 500: '#3A5E92', 600: '#23477C', 700: '#16315C', 800: '#0F2547', 900: '#0A223C', 950: '#061527' },
-        sun: { 100: '#FFFBE0', 200: '#FFF3A3', 300: '#FFEC5C', 400: '#FDE428', 500: '#F5D90A', 600: '#D9BC00', 700: '#B89E00' },
+        // PakSafar identity v3 — "Alpine Slate & Warm Ochre" (Jaka's
+        // critique, 2026-12-03): the bright yellow #FDE428 was too sharp
+        // and fintech-like for a mountain-travel brand. Deep navy stays
+        // the anchor (#0B192C / #0F1E36); the accent is now a warm
+        // amber/ochre (#D99B26 / #E0A82E). `brand` IS the navy scale and
+        // `sun` IS the ochre scale, so every existing brand-*/sun-* class
+        // follows the new palette with no per-file edits.
+        brand: { 50: '#EEF2F7', 100: '#D8E1EC', 200: '#B2C3D8', 300: '#89A3C2', 400: '#5E7FA9', 500: '#3E6191', 600: '#26497B', 700: '#17325B', 800: '#0F1E36', 900: '#0B192C', 950: '#071120' },
+        sun: { 100: '#FBF3DF', 200: '#F6E3B0', 300: '#EFCF7D', 400: '#E0A82E', 500: '#D99B26', 600: '#B97F1B', 700: '#966313' },
       },
       fontFamily: { display: ['Sora', 'Poppins', 'sans-serif'], sans: ['Inter', 'system-ui', 'sans-serif'] },
-      boxShadow: { soft: '0 10px 30px -12px rgba(6,21,39,0.28)', lift: '0 18px 40px -16px rgba(6,21,39,0.38)' },
+      boxShadow: { soft: '0 10px 30px -12px rgba(11,25,44,0.28)', lift: '0 18px 40px -16px rgba(11,25,44,0.38)' },
     },
   },
   plugins: [],

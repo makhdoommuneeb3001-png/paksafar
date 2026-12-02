@@ -84,8 +84,8 @@ export default function Home() {
     <div className="page-enter">
       {/* HERO */}
       <section ref={heroRef} className="relative overflow-hidden overflow-x-clip bg-gradient-to-b from-brand-950 via-brand-900 to-brand-700 text-white">
-        <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-[#0F2547] to-brand-700" />
-        <div className="anim-sun pointer-events-none absolute right-[6%] top-12 hidden h-24 w-24 rounded-full bg-sun-400 opacity-90 shadow-[0_0_90px_36px_rgba(253,228,40,0.5)] sm:block" />
+        <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700" />
+        <div className="anim-sun pointer-events-none absolute right-[6%] top-12 hidden h-24 w-24 rounded-full bg-sun-400 opacity-90 shadow-[0_0_90px_36px_rgba(224,168,46,0.4)] sm:block" />
         <div ref={cloudsRef} className="pointer-events-none absolute inset-x-0 top-16 opacity-70">
           <div className="anim-drift whitespace-nowrap text-5xl">☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
           <div className="anim-drift-slow mt-6 whitespace-nowrap text-4xl opacity-70">☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>

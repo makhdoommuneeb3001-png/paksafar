@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-// Shared animated auth shell — Jaka's navy + yellow identity: a deep-navy
-// night sky, a big bright-yellow sun, drifting stars, mountain silhouettes,
-// and the white form card layered on top like the previews in the reference.
+// Shared animated auth shell — v3 "Alpine Slate & Warm Ochre": a calm
+// deep-navy night sky, one soft ochre sun, a single subtle mountain
+// silhouette, and the white form card on top. No scattered stars or emoji
+// mountains above the card — the mountain badge inside the card is the
+// one clean brand mark.
 export function AuthShell({ children, title, subtitle }) {
   return (
     <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden overflow-x-clip bg-brand-950 px-4 py-10 text-white">
       <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700" />
-      <div className="anim-sun pointer-events-none absolute right-[10%] top-[10%] hidden h-20 w-20 rounded-full bg-sun-400 shadow-[0_0_80px_30px_rgba(253,228,40,0.35)] sm:block" />
-      <div className="pointer-events-none absolute inset-x-0 top-8 select-none opacity-60">
-        <div className="anim-drift whitespace-nowrap text-2xl text-sun-300">✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;✦</div>
-        <div className="anim-drift-slow mt-10 whitespace-nowrap text-xl text-sun-300/70">✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦</div>
-      </div>
-      <div className="anim-mountains pointer-events-none absolute inset-x-0 bottom-0 select-none text-center text-[24vw] leading-none opacity-20 sm:text-[16vw]">⛰️🏔️⛰️</div>
+      <div className="anim-sun pointer-events-none absolute right-[10%] top-[10%] hidden h-20 w-20 rounded-full bg-sun-400 shadow-[0_0_80px_30px_rgba(224,168,46,0.28)] sm:block" />
+      <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-[0.16]" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 L180 40 L340 110 L520 25 L700 105 L880 45 L1060 115 L1240 55 L1440 110 L1440 120 Z" fill="#FFFFFF" />
+        <path d="M0 120 L240 70 L420 115 L640 60 L860 118 L1080 75 L1280 115 L1440 85 L1440 120 Z" fill="#E0A82E" opacity="0.45" />
+      </svg>
       <div className="relative w-full max-w-md">
         <div className="card card-layered anim-fade-up overflow-hidden p-6 text-slate-800 shadow-lift sm:p-8">
           <div className="sun-strip-thin -mx-6 -mt-6 sm:-mx-8 sm:-mt-8" />
@@ -25,7 +26,6 @@ export function AuthShell({ children, title, subtitle }) {
           </div>
           <div className="mt-6">{children}</div>
         </div>
-        <p className="mt-4 text-center text-xs text-white/60">Protected by JWT encryption • Your data stays yours.</p>
       </div>
     </div>
   );
@@ -34,8 +34,8 @@ export function AuthShell({ children, title, subtitle }) {
 export function SuccessCheck() {
   return (
     <svg className="mx-auto h-16 w-16" viewBox="0 0 64 64" fill="none">
-      <circle cx="32" cy="32" r="30" stroke="#0A223C" strokeWidth="4" className="opacity-30" />
-      <path d="M20 33 L28 41 L44 24" stroke="#0A223C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawCheck 0.6s ease forwards 0.1s' }} />
+      <circle cx="32" cy="32" r="30" stroke="#0B192C" strokeWidth="4" className="opacity-30" />
+      <path d="M20 33 L28 41 L44 24" stroke="#0B192C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawCheck 0.6s ease forwards 0.1s' }} />
     </svg>
   );
 }
@@ -87,18 +87,21 @@ export default function Login() {
         <div>
           <label className="label" htmlFor="password">Password</label>
           <div className="relative">
-            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete="current-password" className="input pr-12" />
-            <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
+            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete="current-password" className="input pr-16" />
+            <button type="button" onClick={() => setShowPw(!showPw)} className="-mr-1 px-2 py-2 absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
           </div>
         </div>
         <button type="submit" disabled={busy} className="btn-primary w-full !py-3.5 text-base">
           {busy ? <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'Log in →'}
         </button>
-        <button type="button" className="btn-outline w-full !py-3" onClick={() => toast('Google login is coming soon — please use email for now.')}>Continue with Google</button>
+        <button type="button" className="btn-soft w-full !py-3" onClick={() => toast('Google login is coming soon — please use email for now.')}>Continue with Google</button>
         <p className="text-center text-sm text-slate-600">
           New to PakSafar? <Link to="/signup" className="font-bold text-brand-700 hover:underline">Create an account</Link>
         </p>
-        <p className="text-center text-xs text-slate-400">Demo admin: admin@paksafar.pk / Admin123! (change after first login)</p>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs leading-relaxed text-slate-500">
+          Demo admin: <span className="font-semibold text-slate-600">admin@paksafar.pk / Admin123!</span> (change after first login)
+          <span className="mt-1 block">Protected by JWT encryption • Your data stays yours.</span>
+        </div>
       </form>
     </AuthShell>
   );

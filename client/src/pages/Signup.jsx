@@ -65,8 +65,8 @@ export default function Signup() {
         <div>
           <label className="label" htmlFor="password">Password</label>
           <div className="relative">
-            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" className="input pr-12" />
-            <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
+            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" className="input pr-16" />
+            <button type="button" onClick={() => setShowPw(!showPw)} className="-mr-1 px-2 py-2 absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
           </div>
           {password.length > 0 && (
             <div className="mt-2 flex gap-1">
