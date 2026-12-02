@@ -1,0 +1,61 @@
+# PakSafar API — Render Blueprint
+# Deploy steps (Render account required — do NOT put real secrets in this file):
+#   1. Push this project to GitHub (repo root = this folder).
+#   2. Render Dashboard → New → Blueprint → pick the repo → Apply.
+#      (Or: New → Web Service → pick the repo, Root Directory = server,
+#       Build Command = npm install, Start Command = node index.js.)
+#   3. In the Render dashboard, set the env vars marked sync: false below.
+#      The service will answer at https://paksafar-api.onrender.com/api/health
+#      (free plan sleeps after inactivity — first request can take ~50s).
+#   4. Then set VITE_API_URL=https://paksafar-api.onrender.com on Vercel
+#      and redeploy the frontend.
+services:
+  - type: web
+    name: paksafar-api
+    env: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # --- Required: Supabase database (free tier) ---
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # --- Required: login sessions ---
+      - key: JWT_SECRET
+        sync: false
+      # --- Admin account (change the password after first login) ---
+      - key: ADMIN_EMAIL
+        value: admin@paksafar.pk
+      - key: ADMIN_PASSWORD
+        sync: false
+      # --- Optional: live weather, photo uploads, card payments, wallets ---
+      # (Documented in .env.example; the site shows an honest "unavailable"
+      # state for any of these left unset — nothing is faked.)
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: JAZZCASH_WALLET_NUMBER
+        sync: false
+      - key: EASYPAISA_WALLET_NUMBER
+        sync: false
+      - key: BANK_ACCOUNT_DETAILS
+        sync: false

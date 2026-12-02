@@ -1,0 +1,7 @@
+# PakSafar — never commit secrets or build output
+node_modules/
+.env
+dist/
+.vercel/
+*.log
+.DS_Store

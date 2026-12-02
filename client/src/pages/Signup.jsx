@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+import { AuthShell, SuccessCheck } from './Login';
+
+export default function Signup() {
+  const { signup, toast } = useApp();
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const strength = password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : 3;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setErr('');
+    if (name.trim().length < 2) { setErr('Please enter your full name.'); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { setErr('Please enter a valid email address.'); return; }
+    if (password.length < 6) { setErr('Password must be at least 6 characters.'); return; }
+    if (password !== confirm) { setErr('Passwords do not match.'); return; }
+    setBusy(true);
+    try {
+      await signup({ name: name.trim(), email: email.trim().toLowerCase(), password, phone });
+      setDone(true);
+      toast(`Welcome to PakSafar, ${name.trim().split(' ')[0]}!`);
+      setTimeout(() => navigate('/dashboard'), 900);
+    } catch (e2) {
+      setErr(e2.response?.data?.error || 'Signup failed. Please try again.');
+      setBusy(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <AuthShell title="Account created!" subtitle="Welcome to PakSafar — taking you to your dashboard…">
+        <SuccessCheck />
+        <p className="mt-4 text-center font-display font-bold text-brand-800">Your account is ready ✓</p>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell title="Create your account" subtitle="Join PakSafar — save trips, get price-drop alerts and book in PKR.">
+      <form onSubmit={submit} noValidate className="space-y-4">
+        {err && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
+        <div>
+          <label className="label" htmlFor="name">Full name</label>
+          <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ali Ahmed" autoComplete="name" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="email">Email address</label>
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="phone">Phone (optional)</label>
+          <input id="phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03XX-XXXXXXX" autoComplete="tel" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="password">Password</label>
+          <div className="relative">
+            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" className="input pr-12" />
+            <button type="button" onClick={() => setShowPw(!showPw)} className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
+          </div>
+          {password.length > 0 && (
+            <div className="mt-2 flex gap-1">
+              {[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= strength ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-amber-400' : 'bg-brand-500') : 'bg-slate-200'}`} />)}
+            </div>
+          )}
+          {password.length > 0 && <p className="mt-1 text-xs text-slate-500">{strength === 1 ? 'Weak — use 6+ characters.' : strength === 2 ? 'Good password.' : 'Strong password. Nice!'}</p>}
+        </div>
+        <div>
+          <label className="label" htmlFor="confirm">Confirm password</label>
+          <input id="confirm" type={showPw ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repeat your password" autoComplete="new-password" className="input" />
+        </div>
+        <button type="submit" disabled={busy} className="btn-primary w-full !py-3.5 text-base">
+          {busy ? <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'Create account →'}
+        </button>
+        <p className="text-center text-sm text-slate-600">
+          Already have an account? <Link to="/login" className="font-bold text-brand-700 hover:underline">Log in</Link>
+        </p>
+      </form>
+    </AuthShell>
+  );
+}
