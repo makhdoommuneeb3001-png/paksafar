@@ -25,7 +25,7 @@ function FitBounds({ stops }) {
 
 export default function MapView({ center, stops }) {
   const pts = stops && stops.length ? stops : (center ? [{ name: 'Destination', lat: center.lat, lng: center.lng }] : []);
-  if (!pts.length) return <div className="grid h-64 place-items-center rounded-2xl bg-sand-200 text-sm text-slate-500">Map unavailable for this trip.</div>;
+  if (!pts.length) return <div className="grid h-64 place-items-center rounded-2xl bg-brand-100 text-sm text-slate-500">Map unavailable for this trip.</div>;
   const first = pts[0];
   return (
     <MapContainer center={[first.lat, first.lng]} zoom={8} scrollWheelZoom={false} className="h-72 w-full sm:h-80" style={{ zIndex: 0 }}>

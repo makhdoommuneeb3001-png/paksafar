@@ -63,20 +63,20 @@ export default function Planner() {
             </div>
             <div>
               <label className="label">Days: <b>{days}</b></label>
-              <input type="range" min="1" max="10" value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full accent-terracotta-600" />
+              <input type="range" min="1" max="10" value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full accent-sun-500" />
             </div>
             <TravellersSelector value={travellers} onChange={setTravellers} label="Travellers" />
             <div>
               <label className="label">Budget per person: <b>{pkr(budget)}</b></label>
-              <input type="range" min="5000" max="60000" step="1000" value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full accent-terracotta-600" />
+              <input type="range" min="5000" max="60000" step="1000" value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full accent-sun-500" />
             </div>
             <div>
               <label className="label">Travel style</label>
-              <div className="flex flex-wrap gap-2">{STYLES.map((s) => <button key={s} type="button" onClick={() => setStyle(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${style === s ? 'bg-terracotta-600 text-white' : 'bg-sand-100 text-slate-700 hover:bg-sand-200'}`}>{s}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{STYLES.map((s) => <button key={s} type="button" onClick={() => setStyle(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${style === s ? 'bg-sun-400 text-brand-950' : 'bg-brand-50 text-slate-700 hover:bg-brand-100'}`}>{s}</button>)}</div>
             </div>
             <div>
               <label className="label">Interests</label>
-              <div className="flex flex-wrap gap-2">{INTERESTS.map((s) => <button key={s} type="button" onClick={() => setInterest(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${interest === s ? 'bg-terracotta-600 text-white' : 'bg-sand-100 text-slate-700 hover:bg-sand-200'}`}>{s}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{INTERESTS.map((s) => <button key={s} type="button" onClick={() => setInterest(s)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${interest === s ? 'bg-sun-400 text-brand-950' : 'bg-brand-50 text-slate-700 hover:bg-brand-100'}`}>{s}</button>)}</div>
             </div>
             <button onClick={build} disabled={busy} className="btn-primary w-full !py-3.5">{busy ? 'Building your plan…' : '✨ Build my plan'}</button>
           </div>
@@ -99,13 +99,13 @@ export default function Planner() {
                   <p className="mt-1 text-sm text-white/85">{plan.trip.province} • {plan.trip.best_season}</p>
                 </div>
                 <div className="p-5">
-                  <h3 className="font-display font-bold">💰 Budget breakdown {plan.over && <span className="ml-2 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">Over budget — try “Make it cheaper”</span>}</h3>
+                  <h3 className="font-display font-bold">💰 Budget breakdown {plan.over && <span className="ml-2 rounded-full bg-sun-100 px-2.5 py-0.5 text-xs font-bold text-brand-900">Over budget — try “Make it cheaper”</span>}</h3>
                   <div className="mt-3 space-y-2 text-sm">
                     <div className="flex justify-between"><span>🚐 Transport (35%)</span><b>{pkr(plan.transport)}</b></div>
                     <div className="flex justify-between"><span>🏨 Hotels (40%)</span><b>{pkr(plan.hotel)}</b></div>
                     <div className="flex justify-between"><span>🍲 Food (15%)</span><b>{pkr(plan.food)}</b></div>
                     <div className="flex justify-between"><span>🎟️ Activities (10%)</span><b>{pkr(plan.activities)}</b></div>
-                    <div className="flex justify-between border-t border-slate-100 pt-2 font-display text-base font-bold"><span>Estimated total</span><span className="text-terracotta-600">{pkr(plan.estTotal)}</span></div>
+                    <div className="flex justify-between border-t border-slate-100 pt-2 font-display text-base font-bold"><span>Estimated total</span><span className="text-brand-800">{pkr(plan.estTotal)}</span></div>
                     <p className="text-right text-xs text-slate-500">{pkr(Math.round(plan.estTotal / travellers))} per person</p>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-3">

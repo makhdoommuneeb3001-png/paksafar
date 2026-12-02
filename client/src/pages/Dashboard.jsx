@@ -52,7 +52,7 @@ export default function Dashboard() {
     try { await apiClient.changePassword({ currentPassword: pw.current, newPassword: pw.next }); setMsg('Password changed.'); setPw({ current: '', next: '' }); } catch (err) { setMsg(err.response?.data?.error || 'Could not change password.'); }
   };
 
-  const statusColor = (s) => s === 'Confirmed' ? 'bg-brand-100 text-brand-800' : s === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800';
+  const statusColor = (s) => s === 'Confirmed' ? 'bg-brand-100 text-brand-800' : s === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-sun-100 text-brand-900';
 
   const tabs = [
     { key: 'bookings', label: t('myBookings') },
@@ -69,7 +69,7 @@ export default function Dashboard() {
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         {tabs.map((tb) => (
-          <button key={tb.key} onClick={() => setTab(tb.key)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${tab === tb.key ? 'bg-terracotta-600 text-white' : 'bg-white text-slate-700 shadow-soft hover:bg-brand-50'}`}>{tb.label}</button>
+          <button key={tb.key} onClick={() => setTab(tb.key)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${tab === tb.key ? 'bg-sun-400 text-brand-950' : 'bg-white text-slate-700 shadow-soft hover:bg-brand-50'}`}>{tb.label}</button>
         ))}
       </div>
 
@@ -124,7 +124,7 @@ export default function Dashboard() {
               <div>
                 <p className="font-display font-bold">{a.trip?.name || 'Trip'}</p>
                 <p className="text-sm text-slate-600">Alert when price falls below <b>{pkr(a.target_price)}</b> — current: <b>{a.trip ? pkr(a.trip.price) : '—'}</b></p>
-                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${a.status === 'triggered' ? 'bg-brand-100 text-brand-800' : 'bg-amber-100 text-amber-800'}`}>{a.status === 'triggered' ? '✓ Triggered — price dropped!' : 'Active'}</span>
+                <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${a.status === 'triggered' ? 'bg-brand-100 text-brand-800' : 'bg-sun-100 text-brand-900'}`}>{a.status === 'triggered' ? '✓ Triggered — price dropped!' : 'Active'}</span>
               </div>
               <button onClick={async () => { await apiClient.removeAlert(a.id); setAlerts(alerts.filter((x) => x.id !== a.id)); }} className="rounded-full bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100">Remove</button>
             </div>

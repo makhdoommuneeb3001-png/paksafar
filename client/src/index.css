@@ -9,8 +9,8 @@ html { scroll-behavior: smooth; }
    (320/390px) never get a horizontal scrollbar. `clip` (not `hidden`)
    keeps position: sticky working. */
 html, body { overflow-x: clip; }
-body { @apply bg-sand-100 text-slate-800 font-sans antialiased; }
-::selection { background: #C7471B; color: #fff; }
+body { @apply bg-[#F3F6FB] text-slate-800 font-sans antialiased; }
+::selection { background: #FDE428; color: #061527; }
 
 /* ---- hand-crafted motion (GSAP + these keyframes; no generic presets) ---- */
 @keyframes drift { 0% { transform: translateX(-12%); } 50% { transform: translateX(6%); } 100% { transform: translateX(-12%); } }
@@ -26,6 +26,7 @@ body { @apply bg-sand-100 text-slate-800 font-sans antialiased; }
 @keyframes sunPulse { 0%, 100% { transform: scale(1); opacity: 0.92; } 50% { transform: scale(1.09); opacity: 1; } }
 @keyframes floatSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes highlightSweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 
 .anim-drift { animation: drift 26s ease-in-out infinite; }
 .anim-drift-slow { animation: driftSlow 38s ease-in-out infinite; }
@@ -39,24 +40,34 @@ body { @apply bg-sand-100 text-slate-800 font-sans antialiased; }
 .anim-sun { animation: sunPulse 6s ease-in-out infinite; }
 .anim-wiggle { animation: wiggle 3.5s ease-in-out infinite; }
 
-.skeleton { background: linear-gradient(90deg, #EDE3CE 25%, #FAF4E6 50%, #EDE3CE 75%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 0.75rem; }
+.skeleton { background: linear-gradient(90deg, #DCE5F2 25%, #EFF3FA 50%, #DCE5F2 75%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 0.75rem; }
 
 /* page transitions */
 .page-enter { animation: fadeSlideUp 0.45s ease both; }
 
-/* ---- PakSafar identity: truck-art strip (signature motif) ---- */
-.truck-strip { height: 8px; background: repeating-linear-gradient(90deg, #D6336C 0 28px, #E9A319 28px 56px, #DE5A24 56px 84px, #0F7F56 84px 112px, #2E5A88 112px 140px); }
-.truck-strip-thin { height: 4px; background: repeating-linear-gradient(90deg, #D6336C 0 28px, #E9A319 28px 56px, #DE5A24 56px 84px, #0F7F56 84px 112px, #2E5A88 112px 140px); }
+/* ---- PakSafar identity v2: navy + yellow (Jaka's reference image) ---- */
+/* Signature strip — alternating bright-yellow / deep-navy bands, like the
+   yellow ribbon in the reference. Used under the navbar, on cards, hero. */
+.sun-strip { height: 8px; background: repeating-linear-gradient(90deg, #FDE428 0 28px, #0A223C 28px 56px); }
+.sun-strip-thin { height: 4px; background: repeating-linear-gradient(90deg, #FDE428 0 28px, #0A223C 28px 56px); }
 
-/* section kicker label with truck-pink dot */
-.kicker { @apply inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-terracotta-600; }
-.kicker-dot { @apply inline-block h-2 w-2 shrink-0 rounded-full bg-truckpink-500; }
+/* Section kicker — a bright yellow highlight badge with navy text,
+   exactly like the yellow "WP" badge in the reference image. */
+.kicker { @apply inline-flex items-center gap-2 rounded-full bg-sun-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand-950; }
+.kicker-dot { @apply inline-block h-2 w-2 shrink-0 rounded-full bg-brand-900; }
 
-/* price — always warm terracotta, never buried */
-.price { @apply font-display font-extrabold text-terracotta-600; }
+/* Yellow marker highlight for a headline word (yellow highlighter sweep). */
+.hl { background-color: #FDE428; color: #061527; padding: 0 0.18em; border-radius: 0.2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* price — always deep navy, big and bold, never buried */
+.price { @apply font-display font-extrabold text-brand-900; }
 
 /* subtle dotted texture for light sections */
-.pattern-dots { background-image: radial-gradient(rgba(7, 61, 44, 0.09) 1px, transparent 1px); background-size: 22px 22px; }
+.pattern-dots { background-image: radial-gradient(rgba(10, 34, 60, 0.09) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* layered page-preview card — white card with a yellow offset edge,
+   like the layered previews in the reference image */
+.card-layered { box-shadow: 8px 8px 0 0 #FDE428, 0 10px 30px -12px rgba(6, 21, 39, 0.28); }
 
 /* hover micro-interactions */
 .hover-lift { @apply transition duration-300 hover:-translate-y-1 hover:shadow-lift; }
@@ -68,10 +79,10 @@ body { @apply bg-sand-100 text-slate-800 font-sans antialiased; }
 .input { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] outline-none transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20; }
 .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-500/20; }
 .label { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
-.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-terracotta-500 to-terracotta-600 px-6 py-3 font-display font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:from-terracotta-600 hover:to-terracotta-700 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60; }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-sun-300 to-sun-400 px-6 py-3 font-display font-bold text-brand-950 shadow-soft transition hover:-translate-y-0.5 hover:from-sun-400 hover:to-sun-500 hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60; }
 .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-brand-700 px-5 py-2.5 font-display font-semibold text-brand-800 transition hover:bg-brand-700 hover:text-white; }
 .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-100; }
-.chip { @apply inline-flex items-center gap-1 rounded-full bg-marigold-100 px-3 py-1 text-xs font-semibold text-brand-800; }
+.chip { @apply inline-flex items-center gap-1 rounded-full bg-sun-100 px-3 py-1 text-xs font-semibold text-brand-900; }
 .card { @apply rounded-3xl bg-white shadow-soft; }
 
 /* Urdu mode */

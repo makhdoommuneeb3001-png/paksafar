@@ -185,9 +185,9 @@ export default function TripDetail() {
             <div className="mt-3"><MapView center={trip.coordinates} stops={trip.stops} /></div>
             <div className="mt-4"><WeatherWidget lat={trip.coordinates?.lat} lng={trip.coordinates?.lng} name={trip.name} bestSeason={trip.best_season} /></div>
             {trip.road_status && (
-              <div className="mt-4 rounded-2xl border border-mountain-200 bg-mountain-50 p-4">
-                <p className="font-display font-bold text-mountain-800">🛣️ {t('roadStatus')}</p>
-                <p className="mt-1 text-sm leading-relaxed text-mountain-700">{trip.road_status}</p>
+              <div className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+                <p className="font-display font-bold text-brand-800">🛣️ {t('roadStatus')}</p>
+                <p className="mt-1 text-sm leading-relaxed text-brand-700">{trip.road_status}</p>
               </div>
             )}
           </section>
@@ -243,7 +243,7 @@ export default function TripDetail() {
                 <article key={r.id} className="card p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-display font-bold">{r.user_name}</p>
-                    <span className="text-amber-500">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                    <span className="text-sun-500">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
                   </div>
                   <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{r.text}</p>
                   <p className="mt-2 text-xs text-slate-400">{formatDate(r.created_at)}</p>
@@ -254,7 +254,7 @@ export default function TripDetail() {
               <h3 className="font-display font-bold">{t('writeReview')}</h3>
               <div className="mt-3 flex gap-1">
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <button key={s} type="button" onClick={() => setReviewRating(s)} className={`text-2xl ${s <= reviewRating ? 'text-amber-500' : 'text-slate-300'}`}>★</button>
+                  <button key={s} type="button" onClick={() => setReviewRating(s)} className={`text-2xl ${s <= reviewRating ? 'text-sun-500' : 'text-slate-300'}`}>★</button>
                 ))}
               </div>
               <textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} rows={3} placeholder="How was the trip?" className="input mt-3" />
@@ -300,10 +300,10 @@ export default function TripDetail() {
               </div>
               <TravellersSelector value={travellers} onChange={setTravellers} label={t('travellers')} />
               {priceCalc && (
-                <div className="rounded-2xl bg-sand-100 p-4 text-sm">
+                <div className="rounded-2xl bg-brand-50 p-4 text-sm">
                   <div className="flex justify-between"><span>{pkr(trip.price)} × {travellers} travellers</span><span className="font-semibold">{pkr(priceCalc.subtotal)}</span></div>
                   {priceCalc.discount > 0 && <div className="mt-1 flex justify-between text-brand-700"><span>Group discount (10%)</span><span className="font-semibold">− {pkr(priceCalc.discount)}</span></div>}
-                  <div className="mt-2 flex justify-between border-t border-sand-300 pt-2 font-display text-base font-bold"><span>{t('total')}</span><span className="text-terracotta-600">{pkr(priceCalc.total)}</span></div>
+                  <div className="mt-2 flex justify-between border-t border-brand-200 pt-2 font-display text-base font-bold"><span>{t('total')}</span><span className="text-brand-800">{pkr(priceCalc.total)}</span></div>
                 </div>
               )}
               <button
@@ -319,7 +319,7 @@ export default function TripDetail() {
                 <p className="text-sm font-bold text-brand-900">🔔 {t('setPriceAlert')}</p>
                 <div className="mt-2 flex gap-2">
                   <input type="number" value={alertPrice} onChange={(e) => setAlertPrice(e.target.value)} placeholder={`e.g. ${Math.round(trip.price * 0.9)}`} className="input !py-2 text-sm" />
-                  <button onClick={setAlert} className="shrink-0 rounded-full bg-terracotta-600 px-4 py-2 text-sm font-semibold text-white hover:bg-terracotta-700">Set alert</button>
+                  <button onClick={setAlert} className="shrink-0 rounded-full bg-sun-400 px-4 py-2 text-sm font-semibold text-white hover:bg-sun-500">Set alert</button>
                 </div>
                 <p className="mt-1.5 text-xs text-slate-500">We notify you when the price falls below your target.</p>
               </div>

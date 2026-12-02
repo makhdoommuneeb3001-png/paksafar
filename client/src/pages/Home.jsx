@@ -83,9 +83,9 @@ export default function Home() {
   return (
     <div className="page-enter">
       {/* HERO */}
-      <section ref={heroRef} className="relative overflow-hidden overflow-x-clip bg-gradient-to-b from-brand-950 via-brand-900 to-mountain-700 text-white">
-        <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-[#0A4F39] to-mountain-700" />
-        <div className="anim-sun pointer-events-none absolute right-[6%] top-12 hidden h-24 w-24 rounded-full bg-marigold-400 opacity-90 shadow-[0_0_90px_36px_rgba(233,163,25,0.45)] sm:block" />
+      <section ref={heroRef} className="relative overflow-hidden overflow-x-clip bg-gradient-to-b from-brand-950 via-brand-900 to-brand-700 text-white">
+        <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-[#0F2547] to-brand-700" />
+        <div className="anim-sun pointer-events-none absolute right-[6%] top-12 hidden h-24 w-24 rounded-full bg-sun-400 opacity-90 shadow-[0_0_90px_36px_rgba(253,228,40,0.5)] sm:block" />
         <div ref={cloudsRef} className="pointer-events-none absolute inset-x-0 top-16 opacity-70">
           <div className="anim-drift whitespace-nowrap text-5xl">☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
           <div className="anim-drift-slow mt-6 whitespace-nowrap text-4xl opacity-70">☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
@@ -93,9 +93,9 @@ export default function Home() {
         <div className="hero-mtn-back pointer-events-none absolute inset-x-0 bottom-0 select-none text-center text-[26vw] leading-none opacity-20 sm:text-[20vw]">⛰️</div>
         <div className="hero-mtn-front pointer-events-none absolute inset-x-0 bottom-0 select-none text-center text-[18vw] leading-none opacity-30 sm:text-[13vw]">🏔️</div>
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pt-24">
-          <p className="kicker !text-marigold-300"><span className="kicker-dot" />🇵🇰 Pakistan, One Trip at a Time</p>
+          <p className="kicker"><span className="kicker-dot" />🇵🇰 Pakistan, One Trip at a Time</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">{t('heroTitle')}</h1>
-          <div className="mt-4 h-1.5 w-24 rounded-full bg-gradient-to-r from-marigold-400 to-terracotta-500" />
+          <div className="mt-4 h-1.5 w-24 rounded-full bg-gradient-to-r from-sun-400 to-sun-500" />
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">{t('heroSub')}</p>
           <form onSubmit={search} className="mt-8 flex max-w-3xl flex-col gap-3 rounded-3xl bg-white p-3 text-slate-800 shadow-lift sm:flex-row sm:items-center sm:rounded-full">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchPlaceholder')} className="min-w-0 flex-1 rounded-full px-4 py-3 text-[15px] outline-none placeholder:text-slate-400" />
@@ -110,13 +110,13 @@ export default function Home() {
             <button type="submit" className="btn-primary shrink-0">{t('planMyTrip')} →</button>
           </form>
           <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-            <div><p className="font-display text-3xl font-extrabold text-marigold-300"><CountUp to={13} suffix="+" /></p><p className="text-sm text-white/75">Curated trips</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-marigold-300"><CountUp to={2500} suffix="+" /></p><p className="text-sm text-white/75">Happy travellers</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-marigold-300"><CountUp to={7} /></p><p className="text-sm text-white/75">Provinces &amp; regions</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-marigold-300">4.8★</p><p className="text-sm text-white/75">Average rating</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={13} suffix="+" /></p><p className="text-sm text-white/75">Curated trips</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={2500} suffix="+" /></p><p className="text-sm text-white/75">Happy travellers</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={7} /></p><p className="text-sm text-white/75">Provinces &amp; regions</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400">4.8★</p><p className="text-sm text-white/75">Average rating</p></div>
           </div>
         </div>
-        <div className="truck-strip absolute inset-x-0 bottom-0" />
+        <div className="sun-strip absolute inset-x-0 bottom-0" />
       </section>
 
       {/* PROVINCES */}
@@ -140,20 +140,23 @@ export default function Home() {
       {/* DEAL OF THE WEEK */}
       {deal && (
         <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
-          <div className="reveal overflow-hidden rounded-3xl bg-gradient-to-r from-marigold-400 to-terracotta-500 shadow-lift">
+          <div className="reveal relative overflow-hidden rounded-3xl bg-brand-900 text-white shadow-lift">
+            {/* diagonal yellow ribbon, like the SALE ribbon in the reference */}
+            <span className="absolute -right-11 top-6 hidden rotate-45 bg-sun-400 px-12 py-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-950 shadow sm:block">🔥 {t('dealOfWeek')}</span>
+            <div className="sun-strip" />
             <div className="flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
-              <img {...imgProps((deal.images || [])[0], deal.name)} className="h-52 w-full rounded-2xl object-cover lg:h-56 lg:w-1/3" />
-              <div className="flex-1 text-amber-950">
-                <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-bold uppercase tracking-wide">🔥 {t('dealOfWeek')}</span>
+              <img {...imgProps((deal.images || [])[0], deal.name)} className="h-52 w-full rounded-2xl object-cover ring-4 ring-sun-400/70 lg:h-56 lg:w-1/3" />
+              <div className="flex-1">
+                <span className="rounded-full bg-sun-400 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-950">🔥 {t('dealOfWeek')}</span>
                 <h3 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">{deal.name} — {deal.days} days</h3>
                 <p className="mt-2 flex flex-wrap items-baseline gap-2">
-                  {deal.previous_price && <span className="text-lg font-semibold line-through opacity-70">{pkr(deal.previous_price)}</span>}
-                  <span className="font-display text-3xl font-extrabold">{pkr(deal.price)}</span>
-                  <span className="font-medium">{t('perPerson')}</span>
+                  {deal.previous_price && <span className="text-lg font-semibold text-white/60 line-through">{pkr(deal.previous_price)}</span>}
+                  <span className="font-display text-3xl font-extrabold text-sun-400">{pkr(deal.price)}</span>
+                  <span className="font-medium text-white/80">{t('perPerson')}</span>
                 </p>
-                <p className="mt-1 text-sm font-medium">Save {pkr((deal.previous_price || deal.price) - deal.price)} • {deal.seats_left} seats left</p>
+                <p className="mt-1 text-sm font-medium text-white/80">Save {pkr((deal.previous_price || deal.price) - deal.price)} • {deal.seats_left} seats left</p>
               </div>
-              <Link to={`/trips/${deal.slug}`} className="shrink-0 rounded-full bg-brand-900 px-6 py-3 text-center font-display font-semibold text-white shadow transition hover:bg-brand-950">{t('bookNow')}</Link>
+              <Link to={`/trips/${deal.slug}`} className="btn-primary shrink-0">{t('bookNow')}</Link>
             </div>
           </div>
         </section>
@@ -186,7 +189,7 @@ export default function Home() {
             { icon: '↩️', title: t('trust4'), body: t('trust4b') },
           ].map((c) => (
             <div key={c.title} className="reveal card p-6 transition hover:-translate-y-1 hover:shadow-lift">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-marigold-100 text-2xl">{c.icon}</span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sun-100 text-2xl">{c.icon}</span>
               <h3 className="mt-4 font-display font-bold text-slate-900">{c.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">{c.body}</p>
             </div>
@@ -205,7 +208,7 @@ export default function Home() {
             { name: 'Omar Farooq — Fairy Meadows', text: 'Woke up to Nanga Parbat filling the whole sky. The bonfire night is something I will never forget.', stars: 5 },
           ].map((r) => (
             <figure key={r.name} className="reveal card p-6">
-              <div className="text-marigold-500">{'★'.repeat(r.stars)}</div>
+              <div className="text-sun-500">{'★'.repeat(r.stars)}</div>
               <blockquote className="mt-3 text-[15px] leading-relaxed text-slate-700">“{r.text}”</blockquote>
               <figcaption className="mt-4 text-sm font-semibold text-slate-900">{r.name}</figcaption>
             </figure>

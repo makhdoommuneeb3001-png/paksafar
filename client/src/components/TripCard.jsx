@@ -15,17 +15,17 @@ export default function TripCard({ trip, onToggleSave, saved }) {
   return (
     <Reveal className="h-full">
     <article className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:shadow-lift">
-      <div className="truck-strip-thin" />
+      <div className="sun-strip-thin" />
       <Link to={`/trips/${trip.slug || trip.id}`} className="relative block overflow-hidden">
         <img {...imgProps((trip.images || [])[0], trip.name)} className="h-52 w-full object-cover transition duration-500 group-hover:scale-105 sm:h-56" />
         <span className="absolute left-3 top-3 chip !bg-white/95 shadow">{trip.province}</span>
-        {trip.deal_of_week && <span className="absolute right-3 top-3 rounded-full bg-marigold-400 px-3 py-1 text-xs font-bold text-amber-950 shadow">{t('dealOfWeek')}</span>}
+        {trip.deal_of_week && <span className="absolute right-3 top-3 rounded-full bg-sun-400 px-3 py-1 text-xs font-bold text-brand-950 shadow">{t('dealOfWeek')}</span>}
         {dropped && <span className="absolute bottom-3 left-3 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white shadow">▼ {t('priceDropped')} −{pct}%</span>}
       </Link>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <Link to={`/trips/${trip.slug || trip.id}`} className="font-display text-lg font-bold leading-snug text-slate-900 hover:text-brand-800">{trip.name}</Link>
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-sm font-bold text-amber-700">★ {Number(trip.rating).toFixed(1)}</span>
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-sun-100 px-2 py-1 text-sm font-bold text-brand-900">★ {Number(trip.rating).toFixed(1)}</span>
         </div>
         {/* PRICE — right under the title, never at the bottom */}
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
@@ -47,7 +47,7 @@ export default function TripCard({ trip, onToggleSave, saved }) {
                 <span className={saved ? 'anim-pop inline-block' : ''}>{saved ? '♥' : '♡'}</span>
               </button>
             )}
-            <Link to={`/trips/${trip.slug || trip.id}`} className="rounded-full bg-terracotta-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-terracotta-700">{t('viewDetails')}</Link>
+            <Link to={`/trips/${trip.slug || trip.id}`} className="rounded-full bg-sun-400 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sun-500">{t('viewDetails')}</Link>
           </div>
         </div>
       </div>

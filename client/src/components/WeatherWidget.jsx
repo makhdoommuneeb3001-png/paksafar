@@ -15,19 +15,19 @@ export default function WeatherWidget({ lat, lng, name, bestSeason }) {
   if (loading) return <div className="skeleton h-24 w-full" />;
   if (!w || !w.available) {
     return (
-      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
-        <p className="font-display font-bold text-amber-800">🌤️ {t('weather')}</p>
-        <p className="mt-1 text-sm text-amber-700">Weather is currently unavailable — we never show fake weather. Best season: <b>{bestSeason}</b>.</p>
+      <div className="rounded-2xl border border-sun-300 bg-sun-100 p-4">
+        <p className="font-display font-bold text-brand-900">🌤️ {t('weather')}</p>
+        <p className="mt-1 text-sm text-brand-900">Weather is currently unavailable — we never show fake weather. Best season: <b>{bestSeason}</b>.</p>
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-mountain-600 to-brand-700 p-4 text-white shadow-soft">
+    <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-700 p-4 text-white shadow-soft">
       <span className="text-4xl">🌤️</span>
       <div>
         <p className="font-display text-2xl font-bold">{w.temp}°C <span className="text-base font-medium text-white/80">in {w.name}</span></p>
         <p className="text-sm text-white/85 capitalize">{w.description} • Feels like {w.feelsLike}°C • Humidity {w.humidity}%</p>
-        <p className="mt-1 text-xs font-semibold text-amber-200">Best season: {bestSeason}</p>
+        <p className="mt-1 text-xs font-semibold text-sun-300">Best season: {bestSeason}</p>
       </div>
     </div>
   );

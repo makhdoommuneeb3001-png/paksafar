@@ -1,29 +1,31 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-
-// Shared animated auth shell: warm dawn sky (marigold sun, cream clouds,
-// pine mountain silhouette), soft focus animations — calm, human, premium.
+// Shared animated auth shell — Jaka's navy + yellow identity: a deep-navy
+// night sky, a big bright-yellow sun, drifting stars, mountain silhouettes,
+// and the white form card layered on top like the previews in the reference.
 export function AuthShell({ children, title, subtitle }) {
   return (
-    <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden overflow-x-clip bg-gradient-to-b from-marigold-100 via-sand-100 to-brand-100 px-4 py-10">
-      <div className="anim-sky absolute inset-0 bg-gradient-to-br from-marigold-200 via-[#FDEFD8] to-brand-100" />
-      <div className="pointer-events-none absolute inset-x-0 top-10 opacity-80">
-        <div className="anim-drift whitespace-nowrap text-5xl">☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
-        <div className="anim-drift-slow mt-8 whitespace-nowrap text-4xl opacity-70">☁️&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;☁️&nbsp;&nbsp;&nbsp;&nbsp;☁️</div>
+    <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden overflow-x-clip bg-brand-950 px-4 py-10 text-white">
+      <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700" />
+      <div className="anim-sun pointer-events-none absolute right-[10%] top-[10%] hidden h-20 w-20 rounded-full bg-sun-400 shadow-[0_0_80px_30px_rgba(253,228,40,0.35)] sm:block" />
+      <div className="pointer-events-none absolute inset-x-0 top-8 select-none opacity-60">
+        <div className="anim-drift whitespace-nowrap text-2xl text-sun-300">✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;✦</div>
+        <div className="anim-drift-slow mt-10 whitespace-nowrap text-xl text-sun-300/70">✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✦</div>
       </div>
-      <div className="anim-mountains pointer-events-none absolute inset-x-0 bottom-0 select-none text-center text-[24vw] leading-none opacity-25 sm:text-[16vw]">⛰️🏔️⛰️</div>
-      <div className="anim-float pointer-events-none absolute right-[8%] top-[18%] hidden text-5xl md:block">☀️</div>
+      <div className="anim-mountains pointer-events-none absolute inset-x-0 bottom-0 select-none text-center text-[24vw] leading-none opacity-20 sm:text-[16vw]">⛰️🏔️⛰️</div>
       <div className="relative w-full max-w-md">
-        <div className="card anim-fade-up p-6 shadow-lift sm:p-8">
-          <div className="text-center">
-            <span className="inline-grid h-14 w-14 place-items-center rounded-3xl bg-gradient-to-br from-terracotta-500 to-marigold-500 text-3xl shadow-soft">⛰️</span>
-            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-slate-900">{title}</h1>
-            <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+        <div className="card card-layered anim-fade-up overflow-hidden p-6 text-slate-800 shadow-lift sm:p-8">
+          <div className="sun-strip-thin -mx-6 -mt-6 sm:-mx-8 sm:-mt-8" />
+          <div className="pt-6 text-center">
+            <span className="inline-grid h-14 w-14 place-items-center rounded-3xl bg-gradient-to-br from-sun-300 to-sun-400 text-3xl shadow-soft">⛰️</span>
+            <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-brand-900">{title}</h1>
+            <div className="mx-auto mt-2 h-1.5 w-16 rounded-full bg-sun-400" />
+            <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
           </div>
           <div className="mt-6">{children}</div>
         </div>
-        <p className="mt-4 text-center text-xs text-slate-500">Protected by JWT encryption • Your data stays yours.</p>
+        <p className="mt-4 text-center text-xs text-white/60">Protected by JWT encryption • Your data stays yours.</p>
       </div>
     </div>
   );
@@ -32,8 +34,8 @@ export function AuthShell({ children, title, subtitle }) {
 export function SuccessCheck() {
   return (
     <svg className="mx-auto h-16 w-16" viewBox="0 0 64 64" fill="none">
-      <circle cx="32" cy="32" r="30" stroke="#0F7F56" strokeWidth="4" className="opacity-30" />
-      <path d="M20 33 L28 41 L44 24" stroke="#0F7F56" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawCheck 0.6s ease forwards 0.1s' }} />
+      <circle cx="32" cy="32" r="30" stroke="#0A223C" strokeWidth="4" className="opacity-30" />
+      <path d="M20 33 L28 41 L44 24" stroke="#0A223C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="60" strokeDashoffset="60" style={{ animation: 'drawCheck 0.6s ease forwards 0.1s' }} />
     </svg>
   );
 }

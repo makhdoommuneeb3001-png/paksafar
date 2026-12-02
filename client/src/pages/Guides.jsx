@@ -20,9 +20,9 @@ export default function Guides() {
       <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900 sm:text-4xl">Local Guide Marketplace</h1>
       <p className="mt-1 max-w-2xl text-slate-600">Verified local guides across Pakistan — real people, real reviews, per-day PKR rates. Book a guide with your trip.</p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <button onClick={() => setRegion('')} className={`rounded-full px-4 py-2 text-sm font-semibold ${!region ? 'bg-terracotta-600 text-white' : 'bg-white text-slate-700 shadow-soft'}`}>All regions</button>
+        <button onClick={() => setRegion('')} className={`rounded-full px-4 py-2 text-sm font-semibold ${!region ? 'bg-sun-400 text-brand-950' : 'bg-white text-slate-700 shadow-soft'}`}>All regions</button>
         {regions.map((r) => (
-          <button key={r} onClick={() => setRegion(r)} className={`rounded-full px-4 py-2 text-sm font-semibold ${region === r ? 'bg-terracotta-600 text-white' : 'bg-white text-slate-700 shadow-soft'}`}>{r}</button>
+          <button key={r} onClick={() => setRegion(r)} className={`rounded-full px-4 py-2 text-sm font-semibold ${region === r ? 'bg-sun-400 text-brand-950' : 'bg-white text-slate-700 shadow-soft'}`}>{r}</button>
         ))}
       </div>
       {!guides ? (
@@ -32,18 +32,18 @@ export default function Guides() {
           {list.map((g) => (
             <Reveal key={g.id} className="h-full">
             <article className="card h-full overflow-hidden transition hover:-translate-y-1 hover:shadow-lift">
-              <div className="truck-strip-thin" />
+              <div className="sun-strip-thin" />
               <img {...imgProps(g.photo, g.name)} className="h-48 w-full object-cover transition duration-500 hover:scale-105" />
               <div className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-display text-lg font-bold">{g.name} {g.verified && <span title="Verified guide" className="text-brand-600">✓</span>}</h3>
-                  <span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-sm font-bold text-amber-700">★ {Number(g.rating).toFixed(1)}</span>
+                  <span className="shrink-0 rounded-full bg-sun-100 px-2 py-1 text-sm font-bold text-brand-900">★ {Number(g.rating).toFixed(1)}</span>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">📍 {g.region} • 🗣️ {(g.languages || []).join(', ')}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{g.bio}</p>
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
                   <p><span className="price text-xl">{pkr(g.rate_per_day)}</span> <span className="text-sm text-slate-500">/ day</span></p>
-                  <Link to="/trips" className="rounded-full bg-terracotta-600 px-4 py-2 text-sm font-semibold text-white hover:bg-terracotta-700">Book with a trip</Link>
+                  <Link to="/trips" className="rounded-full bg-sun-400 px-4 py-2 text-sm font-semibold text-white hover:bg-sun-500">Book with a trip</Link>
                 </div>
               </div>
             </article>

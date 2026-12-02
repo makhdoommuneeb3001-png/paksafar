@@ -70,7 +70,7 @@ export default function Signup() {
           </div>
           {password.length > 0 && (
             <div className="mt-2 flex gap-1">
-              {[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= strength ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-amber-400' : 'bg-brand-500') : 'bg-slate-200'}`} />)}
+              {[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= strength ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-sun-400' : 'bg-brand-500') : 'bg-slate-200'}`} />)}
             </div>
           )}
           {password.length > 0 && <p className="mt-1 text-xs text-slate-500">{strength === 1 ? 'Weak — use 6+ characters.' : strength === 2 ? 'Good password.' : 'Strong password. Nice!'}</p>}

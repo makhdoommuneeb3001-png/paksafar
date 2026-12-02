@@ -180,7 +180,7 @@ export default function Admin() {
       {/* COLLECTION TABS */}
       <div className="mt-8 flex gap-2 overflow-x-auto pb-2">
         {COLLECTIONS.map((c) => (
-          <button key={c.key} onClick={() => { setCol(c.key); setTrashMode(false); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${col === c.key ? 'bg-terracotta-600 text-white' : 'bg-white text-slate-700 shadow-soft hover:bg-brand-50'}`}>{c.label}</button>
+          <button key={c.key} onClick={() => { setCol(c.key); setTrashMode(false); }} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${col === c.key ? 'bg-sun-400 text-brand-950' : 'bg-white text-slate-700 shadow-soft hover:bg-brand-50'}`}>{c.label}</button>
         ))}
       </div>
 
@@ -209,7 +209,7 @@ export default function Admin() {
                   <button onClick={() => confirmBooking(item.id)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">✓ Confirm payment</button>
                 )}
                 {!trashMode && <button onClick={() => startEdit(item)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Edit</button>}
-                {!trashMode && <button onClick={() => doTrash(item.id)} className="rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-200">🗑️ Trash</button>}
+                {!trashMode && <button onClick={() => doTrash(item.id)} className="rounded-full bg-sun-100 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-sun-200">🗑️ Trash</button>}
                 {trashMode && <button onClick={() => doRestore(item.id)} className="rounded-full bg-brand-100 px-4 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-200">↩ Restore</button>}
                 {trashMode && <button onClick={() => doDelete(item.id)} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Delete forever</button>}
               </div>
@@ -222,7 +222,7 @@ export default function Admin() {
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onClick={() => setEditing(null)}>
           <form onSubmit={saveEdit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-lift sm:rounded-3xl sm:p-6">
             <h3 className="font-display text-xl font-bold">{editing.item ? `Edit — ${label(editing.item)}` : `Add new ${COLLECTIONS.find((c) => c.key === col).label.slice(0, -1)}`}</h3>
-            {col === 'trips' && <p className="mt-1 text-sm text-amber-700">⚠️ Lowering the price here records price history, shows the “Price Dropped” badge, and notifies users with alerts.</p>}
+            {col === 'trips' && <p className="mt-1 text-sm text-brand-900">⚠️ Lowering the price here records price history, shows the “Price Dropped” badge, and notifies users with alerts.</p>}
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {FIELDS[col].map((f) => (
                 <div key={f.k} className={f.type === 'textarea' || f.type === 'json' ? 'sm:col-span-2' : ''}>
@@ -233,7 +233,7 @@ export default function Admin() {
                       {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
                   ) : f.type === 'checkbox' ? (
-                    <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={Boolean(editing.values[f.k])} onChange={(e) => setEditing({ ...editing, values: { ...editing.values, [f.k]: e.target.checked } })} className="h-5 w-5 accent-terracotta-600" /> Yes</label>
+                    <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={Boolean(editing.values[f.k])} onChange={(e) => setEditing({ ...editing, values: { ...editing.values, [f.k]: e.target.checked } })} className="h-5 w-5 accent-sun-500" /> Yes</label>
                   ) : f.type === 'textarea' || f.type === 'json' ? (
                     <textarea rows={3} value={editing.values[f.k] ?? ''} onChange={(e) => setEditing({ ...editing, values: { ...editing.values, [f.k]: e.target.value } })} className="input" />
                   ) : (

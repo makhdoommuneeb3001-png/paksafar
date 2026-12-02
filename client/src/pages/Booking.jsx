@@ -128,7 +128,7 @@ export default function Booking() {
           <p className="mt-2 text-slate-600">Booking ID: <b className="font-mono text-brand-800">{done.booking_code}</b></p>
           <p className="mt-1 text-slate-600">{trip.name} • {done.travel_date} • {done.travellers} traveller{done.travellers > 1 ? 's' : ''} • <b>{pkr(done.amount)}</b></p>
           {done.status === 'Payment Pending' && (
-            <p className="mx-auto mt-4 max-w-md rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Your booking is <b>Payment Pending</b> — our team verifies your {done.payment_method} payment (transaction ID: {done.transaction_id || 'not provided yet'}) and confirms it. You will see the live status in your dashboard.</p>
+            <p className="mx-auto mt-4 max-w-md rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">Your booking is <b>Payment Pending</b> — our team verifies your {done.payment_method} payment (transaction ID: {done.transaction_id || 'not provided yet'}) and confirms it. You will see the live status in your dashboard.</p>
           )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button onClick={downloadPdf} className="btn-primary">⬇ Download itinerary PDF</button>
@@ -151,7 +151,7 @@ export default function Booking() {
     <div className="page-enter mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <p className="kicker"><span className="kicker-dot" />Checkout</p>
       <h1 className="mt-2 font-display text-3xl font-extrabold text-slate-900">Book: {trip.name}</h1>
-      <p className="mt-1 text-slate-600">{trip.province} • {trip.days} days • <b className="text-terracotta-600">{pkr(trip.price)}</b> per person</p>
+      <p className="mt-1 text-slate-600">{trip.province} • {trip.days} days • <b className="text-brand-800">{pkr(trip.price)}</b> per person</p>
 
       {err && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
 
@@ -208,7 +208,7 @@ export default function Booking() {
                 return (
                   <button key={m.key} type="button" onClick={() => !unavailable && setMethod(m.key)} disabled={unavailable}
                     className={`rounded-2xl border-2 p-4 text-left transition ${method === m.key ? 'border-brand-700 bg-brand-50' : 'border-slate-200 bg-white hover:border-brand-400'} ${unavailable ? 'opacity-50' : ''}`}>
-                    <p className="font-display font-bold text-slate-900">{m.label} {unavailable && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">needs Stripe keys</span>}</p>
+                    <p className="font-display font-bold text-slate-900">{m.label} {unavailable && <span className="ml-1 rounded-full bg-sun-100 px-2 py-0.5 text-xs font-bold text-brand-900">needs Stripe keys</span>}</p>
                     <p className="mt-1 text-xs leading-relaxed text-slate-500">{m.note}</p>
                   </button>
                 );
@@ -216,7 +216,7 @@ export default function Booking() {
             </div>
 
             {method !== 'card' && payCfg && (
-              <div className="mt-4 rounded-2xl bg-sand-100 p-4 text-sm">
+              <div className="mt-4 rounded-2xl bg-brand-50 p-4 text-sm">
                 {method === 'jazzcash' && <p><b>JazzCash wallet:</b> {payCfg.methods.jazzcash.wallet || '— not provided yet. The admin will share the number after you book.'}</p>}
                 {method === 'easypaisa' && <p><b>Easypaisa wallet:</b> {payCfg.methods.easypaisa.wallet || '— not provided yet. The admin will share the number after you book.'}</p>}
                 {method === 'bank' && <p><b>Bank account:</b> {payCfg.methods.bank.details || '— not provided yet. The admin will share the details after you book.'}</p>}
@@ -234,7 +234,7 @@ export default function Booking() {
                     <CardPay amount={calc.total} disabled={busy} onPaid={(pi) => { confirmManual(pi); }} onError={(m) => setErr(m)} />
                   </Elements>
                 ) : (
-                  <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">Card payment is not set up yet — Stripe test keys are missing. Please use JazzCash, Easypaisa or bank transfer.</p>
+                  <p className="rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">Card payment is not set up yet — Stripe test keys are missing. Please use JazzCash, Easypaisa or bank transfer.</p>
                 )}
               </div>
             )}
@@ -244,7 +244,7 @@ export default function Booking() {
         {/* SUMMARY */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="card overflow-hidden">
-            <img {...(trip.images && trip.images[0] ? { src: trip.images[0], alt: trip.name, loading: 'lazy', onError: (e) => { e.currentTarget.onerror = null; e.currentTarget.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#073D2C"/></svg>'); } } : {})} className="h-44 w-full object-cover" />
+            <img {...(trip.images && trip.images[0] ? { src: trip.images[0], alt: trip.name, loading: 'lazy', onError: (e) => { e.currentTarget.onerror = null; e.currentTarget.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400"><rect width="800" height="400" fill="#0A223C"/></svg>'); } } : {})} className="h-44 w-full object-cover" />
             <div className="p-5">
               <h3 className="font-display text-lg font-bold">{trip.name}</h3>
               <p className="text-sm text-slate-500">{trip.province} • {trip.days} days</p>
@@ -252,7 +252,7 @@ export default function Booking() {
                 <div className="flex justify-between"><span>{pkr(trip.price)} × {travellers} travellers</span><span className="font-semibold">{pkr(calc.subtotal)}</span></div>
                 {calc.discount > 0 && <div className="flex justify-between text-brand-700"><span>Discounts (group + promo)</span><span className="font-semibold">− {pkr(calc.discount)}</span></div>}
                 {calc.guideCost > 0 && <div className="flex justify-between"><span>Guide ({guide.name})</span><span className="font-semibold">{pkr(calc.guideCost)}</span></div>}
-                <div className="flex justify-between border-t border-slate-100 pt-2 font-display text-base font-bold"><span>Total</span><span className="text-terracotta-600">{pkr(calc.total)}</span></div>
+                <div className="flex justify-between border-t border-slate-100 pt-2 font-display text-base font-bold"><span>Total</span><span className="text-brand-800">{pkr(calc.total)}</span></div>
                 <p className="text-right text-xs text-slate-500">{pkr(Math.round(calc.total / travellers))} per person</p>
               </div>
               <p className={`mt-3 text-sm font-semibold ${trip.seats_left <= 5 ? 'text-red-600' : 'text-brand-700'}`}>{trip.seats_left} seats left — live</p>

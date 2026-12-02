@@ -81,14 +81,14 @@ export default function Trips() {
             </div>
             <div>
               <label className="label">{t('budget')}: up to <b>{pkr(maxPrice)}</b></label>
-              <input type="range" min="5000" max="60000" step="1000" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-terracotta-600" />
+              <input type="range" min="5000" max="60000" step="1000" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-sun-500" />
               <div className="flex justify-between text-xs text-slate-500"><span>PKR 5,000</span><span>PKR 60,000</span></div>
             </div>
             <div>
               <label className="label">{t('duration')}</label>
               <div className="flex flex-wrap gap-2">
                 {['', '1', '2', '3', '4', '5', '6'].map((d) => (
-                  <button key={d || 'all'} onClick={() => setParam('days', d)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${days === d ? 'bg-terracotta-600 text-white' : 'bg-sand-100 text-slate-700 hover:bg-sand-200'}`}>{d ? `${d} day${d === '1' ? '' : 's'}` : 'Any'}</button>
+                  <button key={d || 'all'} onClick={() => setParam('days', d)} className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${days === d ? 'bg-sun-400 text-brand-950' : 'bg-brand-50 text-slate-700 hover:bg-brand-100'}`}>{d ? `${d} day${d === '1' ? '' : 's'}` : 'Any'}</button>
                 ))}
               </div>
             </div>
@@ -96,7 +96,7 @@ export default function Trips() {
               <label className="label">{t('interest')}</label>
               <div className="flex flex-wrap gap-2">
                 {INTERESTS.map((i) => (
-                  <button key={i} onClick={() => setParam('interest', interest === i ? '' : i)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${interest === i ? 'bg-terracotta-600 text-white' : 'bg-sand-100 text-slate-700 hover:bg-sand-200'}`}>{i}</button>
+                  <button key={i} onClick={() => setParam('interest', interest === i ? '' : i)} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${interest === i ? 'bg-sun-400 text-brand-950' : 'bg-brand-50 text-slate-700 hover:bg-brand-100'}`}>{i}</button>
                 ))}
               </div>
             </div>
