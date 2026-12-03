@@ -31,7 +31,8 @@ export const STRINGS = {
     joinGroup: 'Join this group', peopleJoined: 'people joined', perPersonNow: 'per person now',
     myBookings: 'My Bookings', myWishlist: 'My Wishlist', myAlerts: 'My Price Alerts', myReviews: 'My Reviews', profile: 'Profile',
     cancelBooking: 'Cancel booking', downloadPdf: 'Download itinerary PDF', shareWhatsapp: 'Share on WhatsApp',
-    confirmed: 'Confirmed', paymentPending: 'Payment Pending', cancelled: 'Cancelled',
+    confirmed: 'Confirmed', paymentPending: 'Payment Pending', partiallyPaid: 'Partially Paid', cancelled: 'Cancelled',
+    distanceFromIslamabad: 'km from Islamabad',
   },
   ur: {
     tagline: 'پاکستان، ایک سفر ایک وقت میں',
@@ -64,6 +65,7 @@ export const STRINGS = {
     joinGroup: 'اس گروپ میں شامل ہوں', peopleJoined: 'افراد شامل ہیں', perPersonNow: 'فی شخص اب',
     myBookings: 'میری بکنگز', myWishlist: 'میری پسندیدہ', myAlerts: 'قیمت کے الرٹس', myReviews: 'میرے جائزے', profile: 'پروفائل',
     cancelBooking: 'بکنگ منسوخ کریں', downloadPdf: 'پروگرام PDF ڈاؤن لوڈ کریں', shareWhatsapp: 'واٹس ایپ پر شیئر کریں',
-    confirmed: 'تصدیق شدہ', paymentPending: 'ادائیگی زیر التوا', cancelled: 'منسوخ',
+    confirmed: 'تصدیق شدہ', paymentPending: 'ادائیگی زیر التوا', partiallyPaid: 'جزوی ادائیگی', cancelled: 'منسوخ',
+    distanceFromIslamabad: 'اسلام آباد سے کلومیٹر',
   },
 };

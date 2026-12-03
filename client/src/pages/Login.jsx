@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 // Shared animated auth shell — v3 "Alpine Slate & Warm Ochre": a calm
@@ -40,8 +40,12 @@ export function SuccessCheck() {
 }
 
 export default function Login() {
-  const { login, toast } = useApp();
+  const { login, toast, user, authReady } = useApp();
   const navigate = useNavigate();
+  // Already logged in (e.g. bounced here by a page refresh while the session
+  // was still loading) — go straight to the dashboard instead of showing
+  // the login form again.
+  useEffect(() => { if (authReady && user) navigate(user.role === 'admin' ? '/admin' : '/dashboard'); }, [user, authReady, navigate]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);

@@ -21,6 +21,7 @@ const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY) ? createClient(SUPABASE_URL
 
 export function AppProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false); // true once the stored token has been checked (prevents redirecting to /login on refresh while the session is still loading)
   const [lang, setLang] = useState(() => localStorage.getItem('paksafar_lang') || 'en');
   const [toasts, setToasts] = useState([]);
   const [liveTick, setLiveTick] = useState(0); // bump on any realtime event -> pages refetch
@@ -44,7 +45,7 @@ export function AppProvider({ children }) {
     catch { localStorage.removeItem('paksafar_token'); setUser(null); return null; }
   }, []);
 
-  useEffect(() => { refreshUser(); }, [refreshUser]);
+  useEffect(() => { refreshUser().finally(() => setAuthReady(true)); }, [refreshUser]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -99,6 +100,6 @@ export function AppProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, setUser, lang, setLang, t, toast, toasts, login, signup, logout, refreshUser, liveTick }), [user, lang, t, toast, toasts, login, signup, logout, refreshUser, liveTick]);
+  const value = useMemo(() => ({ user, setUser, authReady, lang, setLang, t, toast, toasts, login, signup, logout, refreshUser, liveTick }), [user, authReady, lang, t, toast, toasts, login, signup, logout, refreshUser, liveTick]);
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

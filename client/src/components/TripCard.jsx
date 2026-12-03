@@ -33,7 +33,7 @@ export default function TripCard({ trip, onToggleSave, saved }) {
           <span className="price text-2xl tracking-tight">{pkr(trip.price)}</span>
           <span className="text-sm font-medium text-slate-500">{t('perPerson')}</span>
         </div>
-        <p className="mt-1 text-sm text-slate-500">{trip.days} {trip.days === 1 ? t('day') : t('days')} • {t('bestSeason')}: {trip.best_season}</p>
+        <p className="mt-1 text-sm text-slate-500">{trip.days} {trip.days === 1 ? t('day') : t('days')} • {t('bestSeason')}: {trip.best_season}{trip.distance_from_islamabad_km != null && <> • 🛣️ ~{Number(trip.distance_from_islamabad_km).toLocaleString('en-PK')} {t('distanceFromIslamabad')}</>}</p>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {(trip.interests || []).slice(0, 3).map((i) => <span key={i} className="chip">{i}</span>)}
         </div>

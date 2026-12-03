@@ -55,6 +55,7 @@ export default function Booking() {
   const [phone, setPhone] = useState(user?.phone || '');
   const [method, setMethod] = useState('jazzcash');
   const [txnId, setTxnId] = useState('');
+  const [payNow, setPayNow] = useState(new Set([0])); // traveller indices whose share is paid now
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
@@ -80,19 +81,39 @@ export default function Booking() {
     else setPromoMsg('That code is not valid. Try PAKSAFAR10.');
   };
 
-  const confirmManual = async (txnOverride) => {
+  // Per-person split (Sir's rule): shares are exact — base = floor(total / n),
+  // first `remainder` travellers take one extra rupee. Matches the backend,
+  // which rejects any payment above a traveller's share.
+  const shares = useMemo(() => {
+    if (!calc) return [];
+    const base = Math.floor(calc.total / travellers);
+    const rem = calc.total - base * travellers;
+    return Array.from({ length: travellers }, (_, i) => base + (i < rem ? 1 : 0));
+  }, [calc, travellers]);
+  const payNowTotal = useMemo(() => shares.filter((_, i) => payNow.has(i)).reduce((a, s) => a + s, 0), [shares, payNow]);
+  useEffect(() => { setPayNow(new Set([0])); }, [travellers]);
+
+  const confirmManual = async (txnOverride, paymentsOverride) => {
     setErr('');
     if (!date) { setErr('Please pick a travel date.'); return; }
     if (!name.trim() || !email.trim()) { setErr('Please enter your name and email.'); return; }
     if (travellers < 1 || travellers > 30) { setErr('Travellers must be between 1 and 30.'); return; }
     setBusy(true);
     try {
-      const { booking } = await apiClient.createBooking({
+      // One payment record per selected share — the server validates each
+      // against that traveller's share and rejects any overpayment.
+      const payments = paymentsOverride !== undefined ? paymentsOverride : [...payNow].sort((a, b) => a - b).map((i) => ({
+        traveller_index: i, amount: shares[i], method,
+        transaction_id: txnOverride || txnId.trim(),
+        traveller_name: i === 0 ? name.trim() : `Traveller ${i + 1}`,
+      }));
+      const res = await apiClient.createBooking({
         trip_id: trip.id, travel_date: date, travellers, guide_id: guideId || '',
         payment_method: method, transaction_id: txnOverride || txnId.trim(), name: name.trim(), email: email.trim(), phone, promo_code: promo.trim() || undefined,
+        payments,
       });
-      setDone(booking);
-      toast(method === 'card' ? 'Payment confirmed!' : 'Booking created — payment pending verification.');
+      setDone({ ...res.booking, payment_summary: res.payment_summary, payments: res.payments || [] });
+      toast(method === 'card' ? 'Payment confirmed!' : (payments.length ? 'Booking created — payment pending verification.' : 'Booking created — pay your share from your dashboard.'));
     } catch (e) { setErr(e.response?.data?.error || 'Booking failed. Please try again.'); }
     setBusy(false);
   };
@@ -129,6 +150,12 @@ export default function Booking() {
           <p className="mt-1 text-slate-600">{trip.name} • {done.travel_date} • {done.travellers} traveller{done.travellers > 1 ? 's' : ''} • <b>{pkr(done.amount)}</b></p>
           {done.status === 'Payment Pending' && (
             <p className="mx-auto mt-4 max-w-md rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">Your booking is <b>Payment Pending</b> — our team verifies your {done.payment_method} payment (transaction ID: {done.transaction_id || 'not provided yet'}) and confirms it. You will see the live status in your dashboard.</p>
+          )}
+          {done.status === 'Partially Paid' && done.payment_summary && (
+            <p className="mx-auto mt-4 max-w-md rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">Your booking is <b>Partially Paid</b> — paid now <b>{pkr(done.payment_summary.totalPaid)}</b>, remaining <b>{pkr(done.payment_summary.balance)}</b>. Our team verifies your payment (transaction ID: {done.transaction_id || 'not provided yet'}) and the rest can be paid from your dashboard. Each traveller's share is tracked separately — overpayment is not accepted.</p>
+          )}
+          {done.status === 'Confirmed' && done.payment_summary && done.payment_summary.totalPaid > 0 && (
+            <p className="mx-auto mt-4 max-w-md rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-900">Fully paid — <b>{pkr(done.payment_summary.totalPaid)}</b>. Your booking is confirmed.</p>
           )}
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button onClick={downloadPdf} className="btn-primary">⬇ Download itinerary PDF</button>
@@ -201,6 +228,25 @@ export default function Booking() {
           {/* STEP 3 — PAYMENT */}
           <section className="card p-5 sm:p-6">
             <h2 className="font-display text-lg font-bold">3. Payment — {calc ? pkr(calc.total) : ''}</h2>
+
+            {/* PER-PERSON SPLIT — Sir's rule: each traveller pays exactly their share; the server rejects any overpayment. */}
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p className="font-display font-bold text-slate-900">Split by traveller — {calc ? pkr(calc.total) : ''} total</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">Each traveller pays exactly their share. Tick the shares you are paying now — the rest can be paid later from your dashboard. The system rejects any payment above a traveller's share.</p>
+              <div className="mt-3 space-y-2">
+                {shares.map((share, i) => (
+                  <label key={i} className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                    <span className="flex items-center gap-2 text-sm font-medium text-slate-800">
+                      <input type="checkbox" checked={payNow.has(i)} onChange={() => setPayNow((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })} className="h-5 w-5 accent-sun-500" />
+                      {i === 0 ? (name.trim() || 'Traveller 1 (you)') : `Traveller ${i + 1}`}
+                    </span>
+                    <span className="font-display font-bold text-brand-800">{pkr(share)}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-3 text-sm font-semibold text-slate-700">Paying now: <b className="text-brand-800">{pkr(payNowTotal)}</b> {calc && payNowTotal < calc.total && <span className="font-normal text-slate-500">• {pkr(calc.total - payNowTotal)} remaining for later</span>}</p>
+            </div>
+
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {methods.map((m) => {
                 const cfg = payCfg?.methods?.[m.key];
@@ -220,19 +266,27 @@ export default function Booking() {
                 {method === 'jazzcash' && <p><b>JazzCash wallet:</b> {payCfg.methods.jazzcash.wallet || '— not provided yet. The admin will share the number after you book.'}</p>}
                 {method === 'easypaisa' && <p><b>Easypaisa wallet:</b> {payCfg.methods.easypaisa.wallet || '— not provided yet. The admin will share the number after you book.'}</p>}
                 {method === 'bank' && <p><b>Bank account:</b> {payCfg.methods.bank.details || '— not provided yet. The admin will share the details after you book.'}</p>}
-                <p className="mt-2 text-slate-600">Pay the total <b>{pkr(calc.total)}</b>, then enter your transaction ID below. Your booking stays <b>Payment Pending</b> until the admin verifies it.</p>
+                <p className="mt-2 text-slate-600">Pay the selected shares <b>{pkr(payNowTotal)}</b>, then enter your transaction ID below. Your booking stays <b>{payNowTotal > 0 ? 'Partially Paid' : 'Payment Pending'}</b> until the admin verifies it.</p>
                 <label className="label mt-3">Transaction ID / reference</label>
                 <input value={txnId} onChange={(e) => setTxnId(e.target.value)} placeholder="e.g. 9XK2… (leave blank if you will pay after booking)" className="input" />
-                <button onClick={confirmManual} disabled={busy} className="btn-primary mt-4 w-full !py-3.5">{busy ? 'Creating booking…' : `Confirm booking — ${pkr(calc.total)}`}</button>
+                <button onClick={() => confirmManual()} disabled={busy} className="btn-primary mt-4 w-full !py-3.5">{busy ? 'Creating booking…' : payNowTotal > 0 ? `Confirm booking — pay ${pkr(payNowTotal)} now` : 'Book now, pay later'}</button>
+                {payNowTotal > 0 && <button type="button" onClick={() => confirmManual(undefined, [])} disabled={busy} className="btn-ghost mt-2 w-full">Book now, pay later instead</button>}
               </div>
             )}
 
             {method === 'card' && (
               <div className="mt-4">
                 {payCfg?.methods?.card?.configured ? (
-                  <Elements stripe={stripePromise || (stripePromise = loadStripe(payCfg.methods.card.publishableKey))}>
-                    <CardPay amount={calc.total} disabled={busy} onPaid={(pi) => { confirmManual(pi); }} onError={(m) => setErr(m)} />
-                  </Elements>
+                  payNowTotal > 0 ? (
+                    <Elements stripe={stripePromise || (stripePromise = loadStripe(payCfg.methods.card.publishableKey))}>
+                      <CardPay amount={payNowTotal} disabled={busy} onPaid={(pi) => { confirmManual(pi); }} onError={(m) => setErr(m)} />
+                    </Elements>
+                  ) : (
+                    <div>
+                      <p className="rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">No shares selected to pay by card — tick a share above, or book now and pay later from your dashboard.</p>
+                      <button onClick={() => confirmManual(undefined, [])} disabled={busy} className="btn-primary mt-3 w-full !py-3.5">{busy ? 'Creating booking…' : 'Book now, pay later'}</button>
+                    </div>
+                  )
                 ) : (
                   <p className="rounded-2xl bg-sun-100 px-4 py-3 text-sm text-brand-900">Card payment is not set up yet — Stripe test keys are missing. Please use JazzCash, Easypaisa or bank transfer.</p>
                 )}

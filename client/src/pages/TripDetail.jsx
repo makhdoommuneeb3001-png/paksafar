@@ -104,7 +104,7 @@ export default function TripDetail() {
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">{trip.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-            <span>📍 {trip.province}</span><span>★ {Number(trip.rating).toFixed(1)} ({trip.reviews_count} {t('reviews')})</span><span>🗓️ {trip.days} {trip.days === 1 ? t('day') : t('days')}</span><span>🌤️ {t('bestSeason')}: {trip.best_season}</span>
+            <span>📍 {trip.province}</span><span>★ {Number(trip.rating).toFixed(1)} ({trip.reviews_count} {t('reviews')})</span><span>🗓️ {trip.days} {trip.days === 1 ? t('day') : t('days')}</span><span>🌤️ {t('bestSeason')}: {trip.best_season}</span>{trip.distance_from_islamabad_km != null && <span>🛣️ ~{Number(trip.distance_from_islamabad_km).toLocaleString('en-PK')} {t('distanceFromIslamabad')}</span>}
           </p>
         </div>
         <div className="flex gap-2">
@@ -183,6 +183,9 @@ export default function TripDetail() {
           <section className="mt-8">
             <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">Trip map &amp; route</h2>
             <div className="mt-3"><MapView center={trip.coordinates} stops={trip.stops} /></div>
+            {trip.distance_from_islamabad_km != null && (
+              <p className="mt-3 rounded-xl bg-brand-50 px-4 py-2.5 text-sm text-brand-900">🛣️ <b>~{Number(trip.distance_from_islamabad_km).toLocaleString('en-PK')} km from Islamabad</b> — straight-line distance, calculated by the API from this trip's stored coordinates. Road distance is longer.</p>
+            )}
             <div className="mt-4"><WeatherWidget lat={trip.coordinates?.lat} lng={trip.coordinates?.lng} name={trip.name} bestSeason={trip.best_season} /></div>
             {trip.road_status && (
               <div className="mt-4 rounded-2xl border border-brand-200 bg-brand-50 p-4">

@@ -40,6 +40,134 @@ function calcAmount(price, travellers, promoPct = 0) {
   return { subtotal, discount, total: Math.max(0, subtotal - discount) };
 }
 
+// ---------- distance (Sir's requirement 1) ----------
+// Distances are NEVER hardcoded: every trip stores real coordinates (lat/lng)
+// in Supabase, and the API computes the straight-line distance from Islamabad
+// with the Haversine formula. A trip without coordinates returns null and the
+// UI shows nothing — never a fake number.
+const ISLAMABAD = { lat: 33.72, lng: 73.06 }; // stored Islamabad coordinates
+function haversineKm(a, b) {
+  const R = 6371; // Earth radius in km
+  const rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function distanceFromIslamabad(trip) {
+  const c = trip && trip.coordinates;
+  if (!c || typeof c.lat !== 'number' || typeof c.lng !== 'number') return null;
+  return Math.round(haversineKm(ISLAMABAD, c));
+}
+function withDistance(trip) {
+  if (!trip) return trip;
+  return { ...trip, distance_from_islamabad_km: distanceFromIslamabad(trip) };
+}
+
+// ---------- per-person payment split (Sir's requirement 2, STRICT) ----------
+// A booking of `amount` for `n` travellers splits into per-person shares:
+// base = floor(amount / n), and the first `remainder` travellers take one
+// extra rupee, so the shares always add up to exactly the total — nothing is
+// hidden, nothing is invented. Validation lives HERE (backend); the UI only
+// mirrors it: a payment larger than a traveller's remaining share is
+// REJECTED, and the total paid can never exceed the booking total.
+const PAYMENT_METHODS = ['jazzcash', 'easypaisa', 'bank', 'card'];
+function computeShares(amount, travellers) {
+  const n = Math.max(1, Number(travellers) || 1);
+  const total = Math.round(Number(amount) || 0);
+  const base = Math.floor(total / n);
+  const remainder = total - base * n;
+  return Array.from({ length: n }, (_, i) => ({ index: i, share: base + (i < remainder ? 1 : 0) }));
+}
+function travellerLabel(booking, index, payments) {
+  if (index === 0 && booking.traveller_name) return booking.traveller_name;
+  // Fallback: a payment row for this traveller carries the name the booker
+  // entered (used when the bookings table lacks the traveller_name column —
+  // see supabase/migration-booking-columns.sql).
+  const mine = (payments || []).filter((p) => p.traveller_index === index);
+  if (mine.length && mine[0].traveller_name) return mine[0].traveller_name;
+  return `Traveller ${index + 1}`;
+}
+// Fill a booking's traveller_name from the account that made it, when the
+// bookings table has no traveller_name column (in-memory only — nothing is
+// written back). Keeps split messages personal ("Muneeb's share…") even
+// before the migration runs.
+async function withTravellerName(booking) {
+  if (!booking || booking.traveller_name) return booking;
+  if (!booking.user_id) return booking;
+  try {
+    const u = await db.users.get(booking.user_id);
+    if (u && u.name) return { ...booking, traveller_name: u.name };
+  } catch (e) { /* ignore — label falls back to Traveller N */ }
+  return booking;
+}
+async function paymentsForBooking(bookingId) {
+  const all = await db.payments.list();
+  return all.filter((p) => p.booking_id === bookingId);
+}
+function paymentSummary(booking, payments) {
+  const shares = computeShares(booking.amount, booking.travellers);
+  const live = (payments || []).filter((p) => p.status !== 'rejected');
+  const per = shares.map((s) => {
+    const mine = live.filter((p) => p.traveller_index === s.index);
+    const paid = mine.reduce((a, p) => a + (Number(p.amount) || 0), 0);
+    const verifiedPaid = mine.filter((p) => p.status === 'verified').reduce((a, p) => a + (Number(p.amount) || 0), 0);
+    return { ...s, name: travellerLabel(booking, s.index, payments), paid, verifiedPaid, remaining: Math.max(0, s.share - paid) };
+  });
+  const totalPaid = per.reduce((a, p) => a + p.paid, 0);
+  const totalVerified = per.reduce((a, p) => a + p.verifiedPaid, 0);
+  return {
+    shares: per,
+    totalPaid,
+    totalVerified,
+    balance: Math.max(0, Number(booking.amount) - totalPaid),
+    remainingToVerify: Math.max(0, Number(booking.amount) - totalVerified),
+    fullyPaid: totalPaid >= Number(booking.amount),
+    fullyVerified: totalVerified >= Number(booking.amount),
+  };
+}
+function deriveBookingStatus(booking, summary) {
+  if (booking.status === 'Cancelled') return 'Cancelled';
+  if (summary.fullyVerified) return 'Confirmed';
+  if (summary.totalPaid > 0) return 'Partially Paid';
+  return 'Payment Pending';
+}
+// Returns an error string, or null when the payment is allowed.
+// Checks, in order: cancelled booking, bad traveller, bad amount, share
+// remaining, booking-total remaining, already fully paid.
+function validatePayment(booking, payments, { traveller_index, amount }) {
+  if (!booking) return 'Booking not found.';
+  if (booking.status === 'Cancelled') return 'This booking is cancelled — payments are not accepted.';
+  const idx = Number(traveller_index);
+  const n = Number(booking.travellers) || 1;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= n) return `Traveller ${Number(traveller_index) + 1} does not exist on this booking (it has ${n} traveller${n > 1 ? 's' : ''}).`;
+  const amt = Number(amount);
+  if (!Number.isInteger(amt) || amt <= 0) return 'Payment amount must be a whole number of rupees greater than 0.';
+  const summary = paymentSummary(booking, payments);
+  const share = summary.shares[idx];
+  if (amt > share.remaining) {
+    return `${share.name}'s share is PKR ${share.share.toLocaleString('en-PK')} — PKR ${share.remaining.toLocaleString('en-PK')} remaining. You entered PKR ${amt.toLocaleString('en-PK')}. Overpayment is not allowed.`;
+  }
+  if (summary.totalPaid + amt > Number(booking.amount)) {
+    return `This booking totals PKR ${Number(booking.amount).toLocaleString('en-PK')} and PKR ${summary.totalPaid.toLocaleString('en-PK')} is already paid — PKR ${amt.toLocaleString('en-PK')} more would exceed the total.`;
+  }
+  if (summary.fullyPaid) return 'This booking is already fully paid.';
+  return null;
+}
+// Recompute a booking's status from its verified/pending payments.
+async function refreshBookingStatus(booking) {
+  const payments = await paymentsForBooking(booking.id);
+  const summary = paymentSummary(booking, payments);
+  const status = deriveBookingStatus(booking, summary);
+  if (status !== booking.status) {
+    const updated = await db.bookings.update(booking.id, { status });
+    await broadcast('booking:changed', { booking: updated });
+    await notifyUser(booking.user_id, 'booking:changed', { booking: updated });
+    return updated;
+  }
+  return booking;
+}
+
 // Realtime: Supabase Realtime Broadcast (see ./src/lib/realtime.js).
 // broadcast() / notifyUser() are awaited at the call sites so a serverless
 // invocation does not freeze before the event leaves.
@@ -64,6 +192,7 @@ async function ensureAdmin() {
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true, service: 'paksafar-api', db: db.mode, dbNote: db.modeNote,
+    payments: { mode: db.paymentsMode, note: db.paymentsModeNote, splitValidation: 'strict' },
     features: {
       stripeCard: Boolean(process.env.STRIPE_SECRET_KEY),
       stripeTestMode: true,
@@ -141,7 +270,7 @@ app.get('/api/locations/:id', async (req, res) => {
     if (!loc || loc.deleted_at) return fail(res, 404, 'Location not found.');
     let trips = (await db.trips.list()).filter((t) => t.location_id === loc.id);
     const stats = await reviewStatsByTrip();
-    trips = trips.map((t) => applyReviewStats(t, stats));
+    trips = trips.map((t) => withDistance(applyReviewStats(t, stats)));
     ok(res, { location: loc, trips });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -164,7 +293,7 @@ app.get('/api/trips', async (req, res) => {
     else if (sort === 'rating') trips.sort((a, b) => b.rating - a.rating);
     else if (sort === 'shortest') trips.sort((a, b) => a.days - b.days);
     const stats = await reviewStatsByTrip();
-    trips = trips.map((t) => applyReviewStats(t, stats));
+    trips = trips.map((t) => withDistance(applyReviewStats(t, stats)));
     ok(res, { trips, total: trips.length });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -179,7 +308,7 @@ app.get('/api/trips/:id', async (req, res) => {
     if (!trip || trip.deleted_at) return fail(res, 404, 'Trip not found.');
     const reviews = (await db.reviews.list()).filter((r) => r.trip_id === trip.id && r.approved);
     const stats = await reviewStatsByTrip();
-    trip = applyReviewStats(trip, stats);
+    trip = withDistance(applyReviewStats(trip, stats));
     const departures = (await db.group_departures.list()).filter((d) => d.trip_id === trip.id);
     const history = await db.getPriceHistory(trip.id);
     const location = trip.location_id ? await db.locations.get(trip.location_id) : null;
@@ -325,7 +454,8 @@ app.post('/api/me/reviews', authRequired, async (req, res) => {
 app.get('/api/me/bookings', authRequired, async (req, res) => {
   try {
     const bookings = (await db.bookings.list()).filter((b) => b.user_id === req.user.id);
-    ok(res, { bookings });
+    const allPayments = await db.payments.list();
+    ok(res, { bookings: bookings.map((b) => ({ ...b, traveller_name: b.traveller_name || req.user.name, payment_summary: paymentSummary(b, allPayments.filter((p) => p.booking_id === b.id)) })) });
   } catch (e) { fail(res, 500, e.message); }
 });
 app.put('/api/me/profile', authRequired, async (req, res) => {
@@ -337,9 +467,19 @@ app.put('/api/me/profile', authRequired, async (req, res) => {
 });
 
 // ---------- bookings (optionalAuth: logged-in users get the booking linked to their account) ----------
+// Per-person split payments (Sir's rule, STRICT): the client may send a
+// `payments` array — one entry per traveller share being paid now:
+// [{ traveller_index, amount, method, transaction_id }]. Every entry is
+// validated by validatePayment() BEFORE anything is created: an amount over
+// the traveller's share (e.g. PKR 6,000 against a PKR 5,000 share) is
+// rejected, and the total can never exceed the booking amount. No payments
+// array = "book now, pay later" (booking stays Payment Pending with the full
+// balance visible). A legacy payment_method/transaction_id sent WITHOUT a
+// payments array is NOT treated as a payment — it used to imply full payment,
+// which is exactly the overpayment hole Sir found.
 app.post('/api/bookings', optionalAuth, async (req, res) => {
   try {
-    const { trip_id, travel_date, travellers, guide_id, payment_method, transaction_id, name, email, phone, promo_code } = req.body || {};
+    const { trip_id, travel_date, travellers, guide_id, payment_method, transaction_id, name, email, phone, promo_code, payments } = req.body || {};
     if (!trip_id) return fail(res, 400, 'Trip is required.');
     if (!travel_date) return fail(res, 400, 'Please pick a travel date.');
     const n = Number(travellers);
@@ -348,8 +488,7 @@ app.post('/api/bookings', optionalAuth, async (req, res) => {
     const trip = await db.trips.get(trip_id);
     if (!trip || trip.deleted_at) return fail(res, 404, 'Trip not found.');
     if (trip.seats_left < n) return fail(res, 400, `Only ${trip.seats_left} seat(s) left on this trip.`);
-    if (!['jazzcash', 'easypaisa', 'bank', 'card'].includes(payment_method)) return fail(res, 400, 'Please choose a payment method.');
-    if (payment_method === 'card' && !process.env.STRIPE_SECRET_KEY) return fail(res, 400, 'Card payment is not set up yet (Stripe keys missing). Please use JazzCash, Easypaisa or bank transfer.');
+    if (payment_method && !PAYMENT_METHODS.includes(payment_method)) return fail(res, 400, 'Please choose a payment method.');
     let promoPct = 0;
     if (promo_code) {
       const promos = await db.promo_codes.list();
@@ -363,28 +502,110 @@ app.post('/api/bookings', optionalAuth, async (req, res) => {
     }
     const { subtotal, discount, total } = calcAmount(trip.price, n, promoPct);
     const amount = total + guideRate;
+    // Validate every split payment against the final amount BEFORE creating
+    // anything — a failed validation must not create a booking or hold seats.
+    const draft = { amount, travellers: n, status: 'Payment Pending', traveller_name: name || '' };
+    const incoming = Array.isArray(payments) ? payments : [];
+    const staged = [];
+    for (const p of incoming) {
+      const method = p.method || payment_method;
+      if (!PAYMENT_METHODS.includes(method)) return fail(res, 400, 'Please choose a payment method for each payment.');
+      if (method === 'card' && !process.env.STRIPE_SECRET_KEY) return fail(res, 400, 'Card payment is not set up yet (Stripe keys missing). Please use JazzCash, Easypaisa or bank transfer.');
+      const err = validatePayment(draft, staged, p);
+      if (err) return fail(res, 400, err);
+      staged.push({
+        traveller_index: Number(p.traveller_index),
+        traveller_name: p.traveller_name || travellerLabel(draft, Number(p.traveller_index)),
+        amount: Number(p.amount),
+        method,
+        transaction_id: p.transaction_id || transaction_id || '',
+        // Card payments reach this endpoint only after the PaymentIntent was
+        // confirmed in the browser (Stripe test mode); manual methods stay
+        // pending until the admin verifies them.
+        status: method === 'card' ? 'verified' : 'pending',
+      });
+    }
+    const createdSummary = paymentSummary(draft, staged);
     const booking = await db.bookings.create({
       id: db.uid('bk'), booking_code: bookingCode(),
       user_id: req.user ? req.user.id : null, trip_id: trip.id, trip_name: trip.name,
       trip_image: (trip.images || [])[0] || '', travel_date, travellers: n, guide_id: guide_id || '',
-      amount, discount, payment_method, transaction_id: transaction_id || '',
-      status: payment_method === 'card' ? 'Confirmed' : 'Payment Pending',
+      amount, discount, payment_method: staged[0] ? staged[0].method : (payment_method || ''), transaction_id: staged[0] ? staged[0].transaction_id : (transaction_id || ''),
+      status: deriveBookingStatus(draft, createdSummary),
       traveller_name: name || '', traveller_email: email || '', traveller_phone: phone || '',
     });
+    const createdPayments = [];
+    for (const p of staged) {
+      createdPayments.push(await db.payments.create({ id: db.uid('pay'), booking_id: booking.id, booking_code: booking.booking_code, ...p }));
+    }
     const updatedTrip = await db.trips.update(trip.id, { seats_left: trip.seats_left - n });
     await broadcast('seats:update', { trip_id: trip.id, seats_left: updatedTrip.seats_left });
     await broadcast('booking:created', { booking });
-    ok(res, { booking, trip: updatedTrip, amount, discount, subtotal });
+    if (createdPayments.length) await broadcast('payment:added', { booking_id: booking.id, payments: createdPayments });
+    ok(res, { booking, trip: updatedTrip, amount, discount, subtotal, payments: createdPayments, payment_summary: paymentSummary(booking, createdPayments) });
   } catch (e) { fail(res, 500, e.message); }
 });
 
 app.get('/api/bookings/:code', async (req, res) => {
   try {
     const bookings = await db.bookings.list();
-    const b = bookings.find((x) => x.booking_code === req.params.code);
+    let b = bookings.find((x) => x.booking_code === req.params.code);
     if (!b) return fail(res, 404, 'Booking not found.');
+    b = await withTravellerName(b);
     const trip = await db.trips.get(b.trip_id);
-    ok(res, { booking: b, trip });
+    const payments = await paymentsForBooking(b.id);
+    ok(res, { booking: b, trip, payments, payment_summary: paymentSummary(b, payments) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+// ---------- per-person payments ----------
+// A traveller (or the admin) records a payment against ONE traveller's share.
+// Strict backend validation (validatePayment) rejects overpayment — this is
+// the endpoint the Dashboard "Pay your share" form calls.
+app.post('/api/bookings/:id/payments', authRequired, async (req, res) => {
+  try {
+    let b = await db.bookings.get(req.params.id);
+    if (!b) return fail(res, 404, 'Booking not found.');
+    if (req.user.role !== 'admin' && b.user_id !== req.user.id) return fail(res, 403, 'Not your booking.');
+    b = await withTravellerName(b);
+    const { traveller_index, amount, method, transaction_id, traveller_name } = req.body || {};
+    if (!PAYMENT_METHODS.includes(method)) return fail(res, 400, 'Please choose a payment method.');
+    const payments = await paymentsForBooking(b.id);
+    const err = validatePayment(b, payments, { traveller_index, amount });
+    if (err) return fail(res, 400, err);
+    let status = 'pending';
+    if (method === 'card' && transaction_id && String(transaction_id).startsWith('pi_') && process.env.STRIPE_SECRET_KEY) {
+      // Card payments are marked verified ONLY after the PaymentIntent is
+      // confirmed with Stripe server-side — a pi_ id alone is not proof.
+      try {
+        const r = await fetch(`https://api.stripe.com/v1/payment_intents/${encodeURIComponent(transaction_id)}`, {
+          headers: { Authorization: 'Basic ' + Buffer.from(process.env.STRIPE_SECRET_KEY + ':').toString('base64') },
+        });
+        const j = await r.json();
+        if (r.ok && j.status === 'succeeded' && Number(j.amount) === Math.round(Number(amount) * 100)) status = 'verified';
+      } catch (e) { /* stays pending — the admin verifies it */ }
+    }
+    const payment = await db.payments.create({
+      id: db.uid('pay'), booking_id: b.id, booking_code: b.booking_code,
+      traveller_index: Number(traveller_index),
+      traveller_name: traveller_name || travellerLabel(b, Number(traveller_index)),
+      amount: Number(amount), method, transaction_id: transaction_id || '', status,
+    });
+    const updated = await refreshBookingStatus(b);
+    await broadcast('payment:added', { booking_id: b.id, payment });
+    const all = await paymentsForBooking(b.id);
+    ok(res, { payment, booking: updated, payment_summary: paymentSummary(updated, all) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.get('/api/bookings/:id/payments', authRequired, async (req, res) => {
+  try {
+    let b = await db.bookings.get(req.params.id);
+    if (!b) return fail(res, 404, 'Booking not found.');
+    if (req.user.role !== 'admin' && b.user_id !== req.user.id) return fail(res, 403, 'Not your booking.');
+    b = await withTravellerName(b);
+    const payments = await paymentsForBooking(b.id);
+    ok(res, { booking: b, payments, payment_summary: paymentSummary(b, payments) });
   } catch (e) { fail(res, 500, e.message); }
 });
 
@@ -441,10 +662,63 @@ function getCollection(name) { return COLLECTIONS.includes(name) ? db[name] : nu
 
 app.get('/api/admin/overview', adminRequired, async (req, res) => {
   try {
-    const [trips, bookings, users, reviews] = await Promise.all([db.trips.list(), db.bookings.list(), db.users.list(), db.reviews.list()]);
+    const [trips, bookings, users, reviews, allPayments] = await Promise.all([db.trips.list(), db.bookings.list(), db.users.list(), db.reviews.list(), db.payments.list()]);
     const revenue = bookings.filter((b) => b.status === 'Confirmed').reduce((s, b) => s + (b.amount || 0), 0);
     const pending = bookings.filter((b) => b.status === 'Payment Pending').length;
-    ok(res, { totals: { trips: trips.length, bookings: bookings.length, users: users.length, reviews: reviews.length, revenue, pendingPayments: pending }, recentBookings: bookings.slice(0, 8) });
+    const partiallyPaid = bookings.filter((b) => b.status === 'Partially Paid').length;
+    const pendingPaymentRecords = allPayments.filter((p) => p.status === 'pending').length;
+    ok(res, { totals: { trips: trips.length, bookings: bookings.length, users: users.length, reviews: reviews.length, revenue, pendingPayments: pending, partiallyPaid, pendingPaymentRecords }, recentBookings: bookings.slice(0, 8) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+// ---------- admin: payments (NOT in generic CRUD — amounts are validated
+// per-person in validatePayment; a generic edit would bypass that rule) ----------
+app.get('/api/admin/payments', adminRequired, async (req, res) => {
+  try {
+    const payments = await db.payments.list();
+    const bookings = await db.bookings.list();
+    const byId = {};
+    for (const b of bookings) byId[b.id] = b;
+    ok(res, { payments: payments.map((p) => ({ ...p, trip_name: byId[p.booking_id] ? byId[p.booking_id].trip_name : '' })) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.get('/api/admin/bookings/:id/payments', adminRequired, async (req, res) => {
+  try {
+    let b = await db.bookings.get(req.params.id);
+    if (!b) return fail(res, 404, 'Booking not found.');
+    b = await withTravellerName(b);
+    const payments = await paymentsForBooking(b.id);
+    ok(res, { booking: b, payments, payment_summary: paymentSummary(b, payments) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.post('/api/admin/payments/:id/verify', adminRequired, async (req, res) => {
+  try {
+    const p = await db.payments.get(req.params.id);
+    if (!p) return fail(res, 404, 'Payment not found.');
+    if (p.status === 'verified') return fail(res, 400, 'This payment is already verified.');
+    if (p.status === 'rejected') return fail(res, 400, 'This payment was rejected — ask the traveller to pay again instead.');
+    const payment = await db.payments.update(p.id, { status: 'verified' });
+    const b = await db.bookings.get(p.booking_id);
+    const updated = b ? await refreshBookingStatus(b) : null;
+    await broadcast('payment:changed', { payment });
+    const all = b ? await paymentsForBooking(b.id) : [];
+    ok(res, { payment, booking: updated, payment_summary: b ? paymentSummary(updated, all) : null });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.post('/api/admin/payments/:id/reject', adminRequired, async (req, res) => {
+  try {
+    const p = await db.payments.get(req.params.id);
+    if (!p) return fail(res, 404, 'Payment not found.');
+    if (p.status === 'rejected') return fail(res, 400, 'This payment is already rejected.');
+    const payment = await db.payments.update(p.id, { status: 'rejected' });
+    const b = await db.bookings.get(p.booking_id);
+    const updated = b ? await refreshBookingStatus(b) : null;
+    await broadcast('payment:changed', { payment });
+    const all = b ? await paymentsForBooking(b.id) : [];
+    ok(res, { payment, booking: updated, payment_summary: b ? paymentSummary(updated, all) : null });
   } catch (e) { fail(res, 500, e.message); }
 });
 
@@ -454,7 +728,14 @@ app.get('/api/admin/:collection', adminRequired, async (req, res) => {
     if (!col) return fail(res, 404, 'Unknown collection.');
     const includeDeleted = req.query.trash === '1';
     const items = await col.list(includeDeleted);
-    ok(res, { items: includeDeleted ? items.filter((i) => i.deleted_at) : items });
+    let out = includeDeleted ? items.filter((i) => i.deleted_at) : items;
+    // Bookings carry their live per-person payment summary so the admin sees
+    // paid / remaining at a glance without opening each booking.
+    if (req.params.collection === 'bookings') {
+      const allPayments = await db.payments.list();
+      out = out.map((b) => ({ ...b, payment_summary: paymentSummary(b, allPayments.filter((p) => p.booking_id === b.id)) }));
+    }
+    ok(res, { items: out });
   } catch (e) { fail(res, 500, e.message); }
 });
 

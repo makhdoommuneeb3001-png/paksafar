@@ -19,6 +19,26 @@ export default function About() {
         <Reveal className="h-full" delay={0.1}><div className="card h-full p-5 hover-lift"><p className="text-3xl">💳</p><h3 className="mt-2 font-display font-bold">Pay your way</h3><p className="mt-1 text-sm text-slate-600">JazzCash, Easypaisa, bank transfer and card — with live booking status you can watch update.</p></div></Reveal>
         <Reveal className="h-full" delay={0.2}><div className="card h-full p-5 hover-lift"><p className="text-3xl">🧭</p><h3 className="mt-2 font-display font-bold">Real local guides</h3><p className="mt-1 text-sm text-slate-600">Verified guides from the valleys themselves, with ratings and per-day PKR rates.</p></div></Reveal>
       </div>
+
+      {/* HOW OUR DATA WORKS — answers the questions Sir asked about the project */}
+      <div className="mt-10">
+        <h2 className="font-display text-2xl font-extrabold text-slate-900">How our data works</h2>
+        <div className="mt-4 space-y-4">
+          <div className="card p-5">
+            <h3 className="font-display font-bold">📡 Live from our API, not hardcoded</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">Trips, prices, seats, reviews and locations all come from our live API and database. What you see on this site is what the database says right now — prices and seats update the moment a booking is made. The only numbers that are ever placeholders are the ones shown for a split second while the live data loads, and they are replaced by real values immediately.</p>
+          </div>
+          <div className="card p-5">
+            <h3 className="font-display font-bold">🛣️ Distances are calculated, never guessed</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">Every trip stores its real latitude and longitude. The distance from Islamabad shown on each trip is computed from those coordinates with the Haversine formula (straight-line distance) — no hardcoded numbers anywhere. If a location has no coordinates, we show no distance at all rather than a fake one. Road distance is longer than the straight-line figure.</p>
+          </div>
+          <div className="card p-5">
+            <h3 className="font-display font-bold">💳 Fair split payments — overpayment is blocked</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">A booking's total is split equally between travellers (if a rupee is left over, the first traveller takes it — the split always adds up exactly). Each traveller pays only their own share, and the server rejects any payment above that share — for example, PKR 6,000 against a PKR 5,000 share is refused, and the total paid can never exceed the booking total. Every payment is recorded per person with its method and transaction ID, and the admin verifies each one before the booking is confirmed.</p>
+          </div>
+        </div>
+      </div>
+
       <div className="mt-10 text-center">
         <Link to="/trips" className="btn-primary">Browse trips →</Link>
       </div>

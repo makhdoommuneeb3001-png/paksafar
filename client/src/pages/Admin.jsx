@@ -36,7 +36,7 @@ const FIELDS = {
   bookings: [
     { k: 'travel_date', label: 'Travel date', type: 'text' }, { k: 'travellers', label: 'Travellers', type: 'number' },
     { k: 'amount', label: 'Amount (PKR)', type: 'number' },
-    { k: 'status', label: 'Status', type: 'select', options: ['Payment Pending', 'Confirmed', 'Cancelled'] },
+    { k: 'status', label: 'Status', type: 'select', options: ['Payment Pending', 'Partially Paid', 'Confirmed', 'Cancelled'] },
     { k: 'payment_method', label: 'Payment method', type: 'text' },
     { k: 'transaction_id', label: 'Transaction ID', type: 'text' },
   ],
@@ -95,7 +95,7 @@ function inputToField(f, raw) {
 }
 
 export default function Admin() {
-  const { user, toast, liveTick } = useApp();
+  const { user, toast, liveTick, authReady } = useApp();
   const navigate = useNavigate();
   const [overview, setOverview] = useState(null);
   const [col, setCol] = useState('trips');
@@ -103,8 +103,12 @@ export default function Admin() {
   const [trashMode, setTrashMode] = useState(false);
   const [editing, setEditing] = useState(null); // {item|null, values}
   const [busy, setBusy] = useState(false);
+  // Per-booking payments panel (split-payment verification)
+  const [payPanel, setPayPanel] = useState(null); // booking id with the panel open
+  const [payData, setPayData] = useState(null);
+  const [payBusy, setPayBusy] = useState(false);
 
-  useEffect(() => { if (user && user.role !== 'admin') navigate('/'); else if (!user) navigate('/login'); }, [user, navigate]);
+  useEffect(() => { if (!authReady) return; if (user && user.role !== 'admin') navigate('/'); else if (!user) navigate('/login'); }, [user, authReady, navigate]);
   useEffect(() => { if (user?.role === 'admin') apiClient.adminOverview().then(setOverview).catch(() => {}); }, [user, liveTick]);
   useEffect(() => {
     if (!user || user.role !== 'admin') return;
@@ -112,6 +116,7 @@ export default function Admin() {
     apiClient.adminList(col, trashMode).then((d) => setItems(d.items)).catch(() => setItems([]));
   }, [col, trashMode, user, liveTick]);
 
+  if (!authReady) return <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6"><div className="skeleton h-40 w-full" /></div>;
   if (!user || user.role !== 'admin') return null;
 
   const reload = () => apiClient.adminList(col, trashMode).then((d) => setItems(d.items)).catch(() => {});
@@ -139,11 +144,33 @@ export default function Admin() {
   const doRestore = async (id) => { await apiClient.adminRestore(col, id); toast('Restored.'); reload(); };
   const doDelete = async (id) => { if (!window.confirm('PERMANENTLY delete this? This cannot be undone.')) return; await apiClient.adminDelete(col, id); toast('Permanently deleted.'); reload(); };
   const confirmBooking = async (id) => { await apiClient.adminConfirmBooking(id); toast('Booking confirmed — the traveller sees it live.'); reload(); };
+  const togglePayPanel = async (item) => {
+    if (payPanel === item.id) { setPayPanel(null); setPayData(null); return; }
+    setPayPanel(item.id);
+    setPayData(null);
+    try { const d = await apiClient.adminBookingPayments(item.id); setPayData(d); }
+    catch (e) { toast(e.response?.data?.error || 'Could not load payments.', 'drop'); setPayPanel(null); }
+  };
+  const verifyPay = async (pid) => {
+    setPayBusy(true);
+    try { await apiClient.verifyPayment(pid); const d = await apiClient.adminBookingPayments(payPanel); setPayData(d); toast('Payment verified.'); reload(); }
+    catch (e) { toast(e.response?.data?.error || 'Could not verify.', 'drop'); }
+    setPayBusy(false);
+  };
+  const rejectPay = async (pid) => {
+    setPayBusy(true);
+    try { await apiClient.rejectPayment(pid); const d = await apiClient.adminBookingPayments(payPanel); setPayData(d); toast('Payment rejected.'); reload(); }
+    catch (e) { toast(e.response?.data?.error || 'Could not reject.', 'drop'); }
+    setPayBusy(false);
+  };
 
   const label = (item) => item.name || item.trip_name || item.booking_code || item.code || item.email || item.user_name || item.id;
   const sub = (item) => {
     if (col === 'trips') return `${item.province} • ${item.days} days • ${pkr(item.price)}${item.previous_price ? ` (was ${pkr(item.previous_price)})` : ''} • ${item.seats_left} seats left`;
-    if (col === 'bookings') return `${item.trip_name} • ${formatDate(item.travel_date)} • ${item.travellers} travellers • ${pkr(item.amount)} • ${item.payment_method} ${item.transaction_id ? `• TXN ${item.transaction_id}` : ''}`;
+    if (col === 'bookings') {
+      const ps = item.payment_summary;
+      return `${item.trip_name} • ${formatDate(item.travel_date)} • ${item.travellers} travellers • ${pkr(item.amount)} • ${item.payment_method} ${item.transaction_id ? `• TXN ${item.transaction_id}` : ''}${ps ? ` • paid ${pkr(ps.totalPaid)} / remaining ${pkr(ps.balance)}` : ''}`;
+    }
     if (col === 'users') return `${item.email} • ${item.role}${item.blocked ? ' • BLOCKED' : ''}`;
     if (col === 'reviews') return `Trip ${item.trip_id} • ★${item.rating} • ${item.approved ? 'approved' : 'hidden'}`;
     if (col === 'locations') return `${item.province} • ${item.best_season}`;
@@ -161,10 +188,11 @@ export default function Admin() {
 
       {/* OVERVIEW */}
       {overview && (
-        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
             { k: 'Trips', v: overview.totals.trips }, { k: 'Bookings', v: overview.totals.bookings },
             { k: 'Users', v: overview.totals.users }, { k: 'Pending payments', v: overview.totals.pendingPayments },
+            { k: 'Partially paid', v: overview.totals.partiallyPaid ?? 0 }, { k: 'Payments to verify', v: overview.totals.pendingPaymentRecords ?? 0 },
             { k: 'Revenue (Confirmed)', v: pkr(overview.totals.revenue) },
           ].map((s) => (
             <div key={s.k} className="card p-4 sm:p-5">
@@ -196,21 +224,62 @@ export default function Admin() {
           : items.length === 0 ? (
             <div className="card p-10 text-center text-slate-500">{trashMode ? 'Trash is empty — nothing deleted.' : 'Nothing here yet. Click “Add new” to create one.'}</div>
           ) : items.map((item) => (
-            <div key={item.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-              <div className="min-w-0">
-                <p className="font-display font-bold text-slate-900">{label(item)}</p>
-                <p className="mt-0.5 text-sm text-slate-600">{sub(item)}</p>
-                <p className="mt-0.5 font-mono text-xs text-slate-400">{item.id}{item.deleted_at ? ` • deleted ${formatDate(item.deleted_at)}` : ''}</p>
+            <div key={item.id} className="card p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-display font-bold text-slate-900">{label(item)}</p>
+                  <p className="mt-0.5 text-sm text-slate-600">{sub(item)}</p>
+                  <p className="mt-0.5 font-mono text-xs text-slate-400">{item.id}{item.deleted_at ? ` • deleted ${formatDate(item.deleted_at)}` : ''}</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {col === 'bookings' && !trashMode && (
+                    <button onClick={() => togglePayPanel(item)} className="rounded-full bg-sun-400 px-4 py-2 text-sm font-semibold text-brand-950 hover:bg-sun-500">💳 Payments</button>
+                  )}
+                  {col === 'bookings' && item.status === 'Payment Pending' && !trashMode && (
+                    <button onClick={() => confirmBooking(item.id)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">✓ Confirm payment</button>
+                  )}
+                  {!trashMode && <button onClick={() => startEdit(item)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Edit</button>}
+                  {!trashMode && <button onClick={() => doTrash(item.id)} className="rounded-full bg-sun-100 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-sun-200">🗑️ Trash</button>}
+                  {trashMode && <button onClick={() => doRestore(item.id)} className="rounded-full bg-brand-100 px-4 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-200">↩ Restore</button>}
+                  {trashMode && <button onClick={() => doDelete(item.id)} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Delete forever</button>}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {col === 'bookings' && item.status === 'Payment Pending' && !trashMode && (
-                  <button onClick={() => confirmBooking(item.id)} className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">✓ Confirm payment</button>
-                )}
-                {!trashMode && <button onClick={() => startEdit(item)} className="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200">Edit</button>}
-                {!trashMode && <button onClick={() => doTrash(item.id)} className="rounded-full bg-sun-100 px-4 py-2 text-sm font-semibold text-brand-900 hover:bg-sun-200">🗑️ Trash</button>}
-                {trashMode && <button onClick={() => doRestore(item.id)} className="rounded-full bg-brand-100 px-4 py-2 text-sm font-semibold text-brand-800 hover:bg-brand-200">↩ Restore</button>}
-                {trashMode && <button onClick={() => doDelete(item.id)} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Delete forever</button>}
-              </div>
+              {/* PER-BOOKING PAYMENTS — per-traveller shares + verify/reject */}
+              {col === 'bookings' && payPanel === item.id && (
+                <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  {!payData ? <p className="text-sm text-slate-500">Loading payments…</p> : (
+                    <>
+                      <p className="font-semibold text-slate-800">Paid {pkr(payData.payment_summary.totalPaid)} of {pkr(payData.booking.amount)} • Remaining {pkr(payData.payment_summary.balance)} • Status: {payData.booking.status}</p>
+                      <div className="mt-3 space-y-1 text-sm">
+                        {payData.payment_summary.shares.map((s) => (
+                          <p key={s.index} className="flex justify-between gap-2 text-slate-600">
+                            <span>{s.name} — share {pkr(s.share)}</span>
+                            <span className={s.remaining === 0 ? 'font-semibold text-brand-700' : ''}>{s.remaining === 0 ? '✓ Paid' : `${pkr(s.paid)} paid • ${pkr(s.remaining)} left`}</span>
+                          </p>
+                        ))}
+                      </div>
+                      {payData.payments.length === 0 ? (
+                        <p className="mt-3 text-sm text-slate-500">No payments recorded yet — the traveller can pay from their dashboard.</p>
+                      ) : (
+                        <div className="mt-3 space-y-2">
+                          {payData.payments.map((p) => (
+                            <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                              <span><b>{p.traveller_name}</b> — {pkr(p.amount)} • {p.method} • TXN {p.transaction_id || '—'} • <span className={p.status === 'verified' ? 'font-semibold text-brand-700' : p.status === 'rejected' ? 'font-semibold text-red-600' : 'font-semibold text-amber-700'}>{p.status}</span></span>
+                              {p.status === 'pending' && (
+                                <span className="flex gap-2">
+                                  <button onClick={() => verifyPay(p.id)} disabled={payBusy} className="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">✓ Verify</button>
+                                  <button onClick={() => rejectPay(p.id)} disabled={payBusy} className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100">✕ Reject</button>
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <p className="mt-3 text-xs text-slate-500">Payments are validated per traveller — an amount above a traveller's remaining share is rejected by the server. Payment records are not editable here on purpose.</p>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           ))}
       </div>
