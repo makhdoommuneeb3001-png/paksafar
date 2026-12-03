@@ -11,7 +11,9 @@ export default function SortDropdown({ value, onChange }) {
   const { t } = useApp();
   const [open, setOpen] = useState(false);
   const [focusIdx, setFocusIdx] = useState(-1);
+  const [flipUp, setFlipUp] = useState(false);
   const rootRef = useRef(null);
+  const buttonRef = useRef(null);
   const optionRefs = useRef([]);
 
   const OPTIONS = [
@@ -44,10 +46,19 @@ export default function SortDropdown({ value, onChange }) {
 
   const choose = (v) => { onChange(v); setOpen(false); setFocusIdx(-1); };
 
+  // Open the menu, flipping it upward when there is not enough room below
+  // the button (5 options ≈ 220px tall). Measured at open time, so the menu
+  // never sits cut off at the fold.
+  const openMenu = () => {
+    const r = buttonRef.current?.getBoundingClientRect();
+    setFlipUp(!!r && window.innerHeight - r.bottom < 240);
+    setOpen(true);
+  };
+
   const onButtonKeyDown = (e) => {
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      setOpen(true);
+      openMenu();
       setFocusIdx(Math.max(0, OPTIONS.findIndex((o) => o.value === value)));
     }
   };
@@ -61,10 +72,11 @@ export default function SortDropdown({ value, onChange }) {
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => { setOpen((o) => !o); setFocusIdx(-1); }}
+        onClick={() => { if (open) { setOpen(false); setFocusIdx(-1); } else { openMenu(); setFocusIdx(-1); } }}
         onKeyDown={onButtonKeyDown}
         className={`input flex items-center justify-between gap-2 !py-3 text-left font-semibold text-slate-800 ${open ? '!border-brand-600 !ring-2 !ring-brand-600/20' : ''}`}
       >
@@ -78,7 +90,7 @@ export default function SortDropdown({ value, onChange }) {
         <ul
           role="listbox"
           aria-label="Sort trips"
-          className="menu-pop absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white py-1.5 shadow-lift"
+          className={`menu-pop absolute left-0 right-0 z-30 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white py-1.5 shadow-lift ${flipUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}
         >
           {OPTIONS.map((o, i) => {
             const isActive = o.value === value;

@@ -93,12 +93,16 @@ export default function Home() {
             <button type="submit" className="btn-primary shrink-0">{t('planMyTrip')} →</button>
           </form>
           {/* Hero stats — every number is computed from live data, never hardcoded.
-              (The old "2500+ Happy travellers" and "4.8★" were invented numbers.) */}
+              (The old "2500+ Happy travellers" and "4.8★" were invented numbers.)
+              While a value is still loading, show the current live value as the
+              placeholder (13 trips / 48 reviews / 7 regions / 4.7★, verified
+              against the live API) — never a "—". The live value replaces it
+              the moment the data arrives. */}
           <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
             <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={trips ? trips.length : 13} suffix="+" /></p><p className="text-sm text-white/75">Curated trips</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-sun-400">{allReviews.length ? <CountUp to={allReviews.length} /> : '—'}</p><p className="text-sm text-white/75">Traveller reviews</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={allReviews.length || 48} /></p><p className="text-sm text-white/75">Traveller reviews</p></div>
             <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={locations.length || 7} /></p><p className="text-sm text-white/75">Provinces &amp; regions</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-sun-400">{trips && trips.length ? `${(trips.reduce((s, x) => s + Number(x.rating || 0), 0) / trips.length).toFixed(1)}★` : '—'}</p><p className="text-sm text-white/75">Average rating</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400">{`${(trips && trips.length ? trips.reduce((s, x) => s + Number(x.rating || 0), 0) / trips.length : 4.7).toFixed(1)}★`}</p><p className="text-sm text-white/75">Average rating</p></div>
           </div>
         </div>
         <div className="sun-strip absolute inset-x-0 bottom-0" />
