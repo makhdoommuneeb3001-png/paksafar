@@ -58,6 +58,17 @@ function uid(prefix) {
 }
 
 // ---------- Supabase helpers ----------
+// Some tables (reviews) have no updated_at column in the live schema; the
+// generic create/update below always sets it. If PostgREST reports the column
+// missing, retry once without it instead of failing the write.
+function isMissingUpdatedAt(err) {
+  const m = (err && err.message) || '';
+  return m.includes('updated_at') && m.includes('schema cache');
+}
+function withoutUpdatedAt(row) {
+  const { updated_at, ...rest } = row;
+  return rest;
+}
 async function sbList(table, includeDeleted) {
   let q = supabase.from(table).select('*').order('created_at', { ascending: false });
   if (!includeDeleted) q = q.is('deleted_at', null);
@@ -71,14 +82,20 @@ async function sbGet(table, id) {
   return data;
 }
 async function sbCreate(table, row) {
-  const { data, error } = await supabase.from(table).insert(row).select().single();
-  if (error) throw new Error(`Supabase ${table} create failed: ${error.message}`);
-  return data;
+  let res = await supabase.from(table).insert(row).select().single();
+  if (res.error && isMissingUpdatedAt(res.error)) {
+    res = await supabase.from(table).insert(withoutUpdatedAt(row)).select().single();
+  }
+  if (res.error) throw new Error(`Supabase ${table} create failed: ${res.error.message}`);
+  return res.data;
 }
 async function sbUpdate(table, id, patch) {
-  const { data, error } = await supabase.from(table).update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id).select().single();
-  if (error) throw new Error(`Supabase ${table} update failed: ${error.message}`);
-  return data;
+  let res = await supabase.from(table).update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+  if (res.error && isMissingUpdatedAt(res.error)) {
+    res = await supabase.from(table).update(withoutUpdatedAt(patch)).eq('id', id).select().single();
+  }
+  if (res.error) throw new Error(`Supabase ${table} update failed: ${res.error.message}`);
+  return res.data;
 }
 async function sbHardDelete(table, id) {
   const { error } = await supabase.from(table).delete().eq('id', id);
@@ -119,9 +136,12 @@ function collection(table) {
     },
     async restore(id) {
       if (mode === 'supabase') {
-        const { data, error } = await supabase.from(table).update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).select().single();
-        if (error) throw new Error(`Supabase ${table} restore failed: ${error.message}`);
-        return data;
+        let res = await supabase.from(table).update({ deleted_at: null, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+        if (res.error && isMissingUpdatedAt(res.error)) {
+          res = await supabase.from(table).update({ deleted_at: null }).eq('id', id).select().single();
+        }
+        if (res.error) throw new Error(`Supabase ${table} restore failed: ${res.error.message}`);
+        return res.data;
       }
       return this.update(id, { deleted_at: null });
     },

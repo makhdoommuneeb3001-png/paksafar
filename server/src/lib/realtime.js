@@ -29,7 +29,11 @@ async function sendBroadcast(topic, event, payload) {
         Authorization: 'Bearer ' + SUPABASE_KEY,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ messages: [{ topic: 'realtime:' + topic, event, payload: payload || {} }] }),
+      // NOTE: the HTTP Broadcast API expects the BARE channel name ('paksafar'),
+      // NOT 'realtime:paksafar' — it adds the realtime: prefix server-side.
+      // Sending 'realtime:paksafar' double-prefixes it and the message is
+      // accepted (202) but delivered to a channel nobody subscribes to.
+      body: JSON.stringify({ messages: [{ topic, event, payload: payload || {} }] }),
       signal: controller.signal,
     });
     return r.ok;

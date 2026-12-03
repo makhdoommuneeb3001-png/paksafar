@@ -5,6 +5,13 @@
   "installCommand": "npm install && cd client && npm install",
   "outputDirectory": "client/dist",
   "rewrites": [
-    { "destination": "/index.html", "source": "/(.*)" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
