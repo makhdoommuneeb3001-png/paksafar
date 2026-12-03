@@ -2,14 +2,14 @@
 
 A trip planning + booking website for Pakistan only — modelled on Tripora, rebuilt for Pakistani travellers: PKR pricing, JazzCash/Easypaisa payments, verified local guides, live seats and prices.
 
-**Live site:** _(deploy pending — see “Deployment” below)_
+**Live site:** https://paksafar.vercel.app/
 
 ## Stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | React (Vite) + Tailwind CSS + JavaScript, GSAP animations |
-| Backend | Node.js + Express + Socket.io (real-time) |
+| Backend | Node.js + Express, served as Vercel serverless functions (`api/index.js`) — real-time via Supabase Realtime Broadcast |
 | Database | **Supabase** (Postgres, free tier) — with a built-in seeded store as fallback |
 | Auth | JWT + bcrypt (users stored in Supabase) |
 | Maps | Leaflet + OpenStreetMap |
@@ -22,7 +22,8 @@ A trip planning + booking website for Pakistan only — modelled on Tripora, reb
 ```
 project/
 ├── client/            # React + Vite frontend (deploy to Vercel)
-├── server/            # Express API + Socket.io (deploy to Render)
+├── server/            # Express API — runs locally via `node index.js`, live as Vercel serverless via `api/index.js`
+├── api/index.js        # Vercel serverless entry (exports the Express app)
 ├── supabase/schema.sql# Supabase tables — run once in the SQL editor
 ├── tests/api-test.cjs # End-to-end API test suite (58 checks)
 ├── .env.example       # Every env var, explained
@@ -56,16 +57,12 @@ Until Supabase keys are set, the server runs on a built-in seeded store (13 real
 
 ## Deployment
 
-### Frontend — Vercel (free)
-1. Connect your Vercel account (see below).
-2. Import this repo / folder as a Vite project (root: `project/`, output: `client/dist`).
-3. Set env var `VITE_API_URL` to your deployed backend URL.
-4. Deploy.
-
-### Backend — Render (free)
-1. Create a free Render web service from `project/server`.
-2. Start command: `node index.js`. Set all env vars from `.env.example`.
-3. Point `VITE_API_URL` at the Render URL.
+### Frontend + backend — Vercel (free, Hobby)
+Both run on the same Vercel project — the frontend is the Vite build, the API is `api/index.js` (the Express app as a serverless function, same origin so no CORS issues).
+1. Import this repo / folder as a Vite project (root: `project/`, output: `client/dist`).
+2. Set the env vars on the Vercel project (server: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`; client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — anon key only).
+3. `VITE_API_URL` stays empty — the frontend calls `/api/...` on the same origin.
+4. Deploy. `/api/health` must report `"db": "supabase"` (never `"memory"` in production).
 
 ## Payments — what is live vs test
 
@@ -79,7 +76,7 @@ Until Supabase keys are set, the server runs on a built-in seeded store (13 real
 ## Features
 
 - **Dynamic content** — every trip, location, price and itinerary comes from the database via the API. No hardcoded trips in the frontend.
-- **Real-time** — Socket.io broadcasts seat changes, price drops, booking-status changes and admin edits; the public site updates without refresh.
+- **Real-time** — Supabase Realtime Broadcast: seat changes, price drops, booking-status changes and admin edits; the public site updates without refresh. (No Socket.io — serverless functions can't hold persistent connections.)
 - **Price drops** — price history is tracked; a lowered price shows the old price struck through + a “Price Dropped” badge, and users with alerts are notified live.
 - **Price-drop alerts** — set a target price on any trip; get notified when it falls below it.
 - **Admin dashboard** — full CRUD for trips, locations, bookings, users, reviews, guides, promos, group departures and alerts, **with trash** (soft-delete → restore → permanent delete). Add any location, delete anything.
@@ -97,8 +94,10 @@ Until Supabase keys are set, the server runs on a built-in seeded store (13 real
 
 ```bash
 # API end-to-end (58 checks: auth, bookings, caps, discounts, price drops,
-# alerts, admin CRUD + trash, realtime socket events, payments honesty)
-cd project && NODE_PATH=$PWD/client/node_modules node tests/api-test.cjs
+# alerts, admin CRUD + trash, realtime broadcast events, payments honesty)
+# The 2 realtime live checks need SUPABASE_URL + SUPABASE_ANON_KEY in env;
+# without them they are SKIPPED (memory mode has no realtime backend).
+cd project && NODE_PATH=$PWD/server/node_modules node tests/api-test.cjs
 ```
 
 Responsive checks: `node /tmp/responsive-test/test.js` (needs a stock Chromium; the Hatch build requires a WebGL policy file).

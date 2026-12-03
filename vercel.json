@@ -1,1 +1,10 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":"cd client && npm install && npm run build","framework":"vite","installCommand":"cd client && npm install","outputDirectory":"client/dist","rewrites":[{"destination":"https://paksafar-api.onrender.com/api/:path*","source":"/api/:path*"},{"destination":"/index.html","source":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd client && npm run build",
+  "framework": "vite",
+  "installCommand": "npm install && cd client && npm install",
+  "outputDirectory": "client/dist",
+  "rewrites": [
+    { "destination": "/index.html", "source": "/(.*)" }
+  ]
+}

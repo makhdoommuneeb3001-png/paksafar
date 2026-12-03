@@ -1,14 +1,39 @@
 // PakSafar end-to-end API test — run with:
-//   NODE_PATH=<project>/client/node_modules node tests/api-test.cjs
-// Exits non-zero if ANY check fails. Prints PASS/FAIL per check.
-const { io } = require('socket.io-client');
+//   NODE_PATH=<project>/server/node_modules node tests/api-test.cjs
+// Realtime live checks need SUPABASE_URL + SUPABASE_ANON_KEY in env (the API
+// publishes to the 'paksafar' Broadcast channel). Without them those two
+// checks are SKIPPED — memory mode has no realtime backend to publish to.
+// Exits non-zero if ANY check fails. Prints PASS/FAIL/SKIP per check.
+const { createClient } = require('@supabase/supabase-js');
 
 const BASE = process.env.API_URL || 'http://localhost:5000';
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, skipped = 0;
 const results = [];
 function check(name, cond, extra = '') {
   if (cond) { pass++; results.push(`PASS  ${name}`); }
   else { fail++; results.push(`FAIL  ${name} ${extra}`); }
+}
+function skip(name) { skipped++; results.push(`SKIP  ${name} (no Supabase keys — memory mode has no realtime backend)`); }
+
+// Realtime listener: subscribe to the 'paksafar' Broadcast channel and wait
+// for one event. Returns { promise, ready } — await ready BEFORE triggering
+// the API call, otherwise the broadcast (sent before the API responds) is
+// missed. Without keys, promise resolves to 'SKIP'.
+const SB_URL = process.env.SUPABASE_URL || '';
+const SB_ANON = process.env.SUPABASE_ANON_KEY || '';
+const sb = (SB_URL && SB_ANON) ? createClient(SB_URL, SB_ANON) : null;
+function listenFor(event, timeoutMs = 10000) {
+  if (!sb) return { promise: Promise.resolve('SKIP'), ready: Promise.resolve() };
+  let resolvePayload;
+  const promise = new Promise((resolve) => { resolvePayload = resolve; });
+  const ch = sb.channel('paksafar');
+  const timer = setTimeout(() => { sb.removeChannel(ch); resolvePayload(null); }, timeoutMs);
+  const ready = new Promise((res) => {
+    ch.on('broadcast', { event }, (msg) => { clearTimeout(timer); sb.removeChannel(ch); resolvePayload(msg.payload); })
+      .subscribe((status) => { if (status === 'SUBSCRIBED') res(); });
+    setTimeout(res, 3000); // never hang the suite if subscribe never confirms
+  });
+  return { promise, ready };
 }
 async function req(method, path, body, token) {
   const r = await fetch(BASE + path, {
@@ -67,16 +92,16 @@ async function req(method, path, body, token) {
   r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 30, payment_method: 'jazzcash', name: 'T', email, phone: '0300' });
   check('30 travellers rejected only by seats (not by cap)', r.status === 400 && /seat/i.test(r.body.error || ''), `status ${r.status} ${JSON.stringify(r.body).slice(0, 100)}`);
 
-  // 5. realtime seats via Socket.io — listen, then book 2 seats
-  const socket = io(BASE, { transports: ['websocket', 'polling'] });
-  await new Promise((res) => socket.on('connect', res));
-  const seatsPromise = new Promise((res) => { const t = setTimeout(() => res(null), 8000); socket.once('seats:update', (p) => { clearTimeout(t); res(p); }); });
+  // 5. realtime seats via Supabase Broadcast — listen, then book 2 seats
+  const seatsListener = listenFor('seats:update');
+  await seatsListener.ready;
   r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 2, payment_method: 'jazzcash', transaction_id: 'TXN-TEST-1', name: 'Test User', email, phone: '03001234567' }, userToken);
   check('booking created (Payment Pending)', r.status === 200 && r.body.booking && r.body.booking.status === 'Payment Pending', JSON.stringify(r.body).slice(0, 150));
   const booking = r.body.booking;
   check('group discount NOT applied for 2 travellers', r.body.discount === 0);
-  const seatsEvent = await seatsPromise;
-  check('socket seats:update received live', seatsEvent && seatsEvent.trip_id === 'trip-hunza' && seatsEvent.seats_left === hunzaBefore.seats_left - 2, JSON.stringify(seatsEvent));
+  const seatsEvent = await seatsListener.promise;
+  if (seatsEvent === 'SKIP') skip('broadcast seats:update received live');
+  else check('broadcast seats:update received live', seatsEvent && seatsEvent.trip_id === 'trip-hunza' && seatsEvent.seats_left === hunzaBefore.seats_left - 2, JSON.stringify(seatsEvent));
   const hunzaAfter = (await req('GET', '/api/trips/trip-hunza')).body.trip;
   check('seats decreased in API', hunzaAfter.seats_left === hunzaBefore.seats_left - 2, `${hunzaBefore.seats_left} -> ${hunzaAfter.seats_left}`);
 
@@ -90,12 +115,14 @@ async function req(method, path, body, token) {
   const naranBefore = naran.price;
   r = await req('POST', '/api/me/alerts', { trip_id: 'trip-naran', target_price: naranBefore - 1000 }, userToken);
   check('price alert created', r.status === 200 && r.body.alert, JSON.stringify(r.body).slice(0, 120));
-  const priceDropPromise = new Promise((res) => { const t = setTimeout(() => res(null), 8000); socket.once('price:dropped', (p) => { clearTimeout(t); res(p); }); });
+  const priceDropListener = listenFor('price:dropped');
+  await priceDropListener.ready;
   r = await req('PUT', '/api/admin/trips/trip-naran', { price: naranBefore - 2000 }, adminToken);
   check('admin lowered price', r.status === 200 && r.body.item.price === naranBefore - 2000);
   check('previous_price recorded for strike-through', r.body.item.previous_price === naranBefore);
-  const dropEvent = await priceDropPromise;
-  check('socket price:dropped broadcast live', dropEvent && dropEvent.trip_id === 'trip-naran' && dropEvent.newPrice === naranBefore - 2000, JSON.stringify(dropEvent));
+  const dropEvent = await priceDropListener.promise;
+  if (dropEvent === 'SKIP') skip('broadcast price:dropped received live');
+  else check('broadcast price:dropped received live', dropEvent && dropEvent.trip_id === 'trip-naran' && dropEvent.newPrice === naranBefore - 2000, JSON.stringify(dropEvent));
   r = await req('GET', '/api/me/alerts', null, userToken);
   const myAlert = (r.body.alerts || []).find((a) => a.trip_id === 'trip-naran');
   check('price alert triggered after drop', myAlert && myAlert.status === 'triggered', JSON.stringify(myAlert));
@@ -177,8 +204,7 @@ async function req(method, path, body, token) {
   r = await req('POST', '/api/payments/card-intent', { amount: 1000 });
   check('card intent honestly fails without Stripe keys', r.status === 400);
 
-  socket.disconnect();
   console.log('\n' + results.join('\n'));
-  console.log(`\n==== ${pass} passed, ${fail} failed ====`);
+  console.log(`\n==== ${pass} passed, ${fail} failed, ${skipped} skipped ====`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('TEST CRASH:', e); process.exit(2); });

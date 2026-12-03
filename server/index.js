@@ -3,18 +3,13 @@
 // Auth: JWT + bcrypt, users in the data layer.
 
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
-const path = require('path');
-const fs = require('fs');
 const express = require('express');
-const http = require('http');
 const cors = require('cors');
-const { Server } = require('socket.io');
 const { db } = require('./src/lib/store');
+const { broadcast, notifyUser } = require('./src/lib/realtime');
 const { signToken, hashPassword, checkPassword, authRequired, optionalAuth, adminRequired } = require('./src/lib/auth');
 
 const app = express();
-const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*', methods: ['GET', 'POST', 'PUT', 'DELETE'] } });
 
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
@@ -45,21 +40,9 @@ function calcAmount(price, travellers, promoPct = 0) {
   return { subtotal, discount, total: Math.max(0, subtotal - discount) };
 }
 
-// Socket.io — realtime channel (works with Supabase or the seeded store)
-const userSockets = new Map(); // userId -> Set(socketId)
-io.on('connection', (socket) => {
-  const uid = socket.handshake.query && socket.handshake.query.userId;
-  if (uid) {
-    if (!userSockets.has(uid)) userSockets.set(uid, new Set());
-    userSockets.get(uid).add(socket.id);
-    socket.join('user-' + uid);
-  }
-  socket.on('disconnect', () => {
-    if (uid && userSockets.has(uid)) userSockets.get(uid).delete(socket.id);
-  });
-});
-function broadcast(event, payload) { io.emit(event, payload); }
-function notifyUser(userId, event, payload) { io.to('user-' + userId).emit(event, payload); }
+// Realtime: Supabase Realtime Broadcast (see ./src/lib/realtime.js).
+// broadcast() / notifyUser() are awaited at the call sites so a serverless
+// invocation does not freeze before the event leaves.
 
 // ---------- startup: ensure admin exists ----------
 async function ensureAdmin() {
@@ -287,7 +270,7 @@ app.post('/api/me/reviews', authRequired, async (req, res) => {
     const { trip_id, rating, text } = req.body || {};
     if (!trip_id || !rating) return fail(res, 400, 'Trip and rating are required.');
     const review = await db.reviews.create({ id: db.uid('rev'), trip_id, user_id: req.user.id, user_name: req.user.name, rating: Number(rating), text: text || '', photos: [], approved: true });
-    broadcast('review:added', { trip_id, review });
+    await broadcast('review:added', { trip_id, review });
     ok(res, { review });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -341,8 +324,8 @@ app.post('/api/bookings', optionalAuth, async (req, res) => {
       traveller_name: name || '', traveller_email: email || '', traveller_phone: phone || '',
     });
     const updatedTrip = await db.trips.update(trip.id, { seats_left: trip.seats_left - n });
-    broadcast('seats:update', { trip_id: trip.id, seats_left: updatedTrip.seats_left });
-    broadcast('booking:created', { booking });
+    await broadcast('seats:update', { trip_id: trip.id, seats_left: updatedTrip.seats_left });
+    await broadcast('booking:created', { booking });
     ok(res, { booking, trip: updatedTrip, amount, discount, subtotal });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -367,10 +350,10 @@ app.post('/api/bookings/:id/cancel', authRequired, async (req, res) => {
     const trip = await db.trips.get(b.trip_id);
     if (trip) {
       const t2 = await db.trips.update(trip.id, { seats_left: Math.min(trip.seats_total, trip.seats_left + b.travellers) });
-      broadcast('seats:update', { trip_id: trip.id, seats_left: t2.seats_left });
+      await broadcast('seats:update', { trip_id: trip.id, seats_left: t2.seats_left });
     }
-    broadcast('booking:changed', { booking: updated });
-    notifyUser(b.user_id, 'booking:changed', { booking: updated });
+    await broadcast('booking:changed', { booking: updated });
+    await notifyUser(b.user_id, 'booking:changed', { booking: updated });
     ok(res, { booking: updated });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -399,7 +382,7 @@ app.post('/api/departures/:id/join', authRequired, async (req, res) => {
     if (!dep || dep.deleted_at) return fail(res, 404, 'Departure not found.');
     if (dep.people_joined >= dep.max_size) return fail(res, 400, 'This group is full.');
     const updated = await db.group_departures.update(dep.id, { people_joined: dep.people_joined + 1 });
-    broadcast('departure:changed', { departure: updated });
+    await broadcast('departure:changed', { departure: updated });
     ok(res, { departure: updated });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -436,7 +419,7 @@ app.post('/api/admin/:collection', adminRequired, async (req, res) => {
     if (req.params.collection === 'users' && body.password) { body.password_hash = await hashPassword(body.password); delete body.password; }
     if (!body.id) body.id = db.uid(req.params.collection.slice(0, 4));
     const item = await col.create(body);
-    broadcast('admin:changed', { collection: req.params.collection, action: 'create', item });
+    await broadcast('admin:changed', { collection: req.params.collection, action: 'create', item });
     ok(res, { item });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -461,12 +444,12 @@ app.put('/api/admin/:collection/:id', adminRequired, async (req, res) => {
       const alerts = (await db.price_alerts.list()).filter((a) => a.trip_id === item.id && a.status === 'active' && a.target_price >= newPrice);
       for (const a of alerts) {
         await db.price_alerts.update(a.id, { status: 'triggered' });
-        notifyUser(a.user_id, 'alert:triggered', { trip_id: item.id, trip_name: item.name, oldPrice, newPrice, target: a.target_price });
+        await notifyUser(a.user_id, 'alert:triggered', { trip_id: item.id, trip_name: item.name, oldPrice, newPrice, target: a.target_price });
       }
-      broadcast('price:dropped', { trip_id: item.id, trip_name: item.name, oldPrice, newPrice });
+      await broadcast('price:dropped', { trip_id: item.id, trip_name: item.name, oldPrice, newPrice });
     }
-    broadcast('admin:changed', { collection: req.params.collection, action: 'update', item });
-    if (req.params.collection === 'trips') broadcast('trip:changed', { trip: item });
+    await broadcast('admin:changed', { collection: req.params.collection, action: 'update', item });
+    if (req.params.collection === 'trips') await broadcast('trip:changed', { trip: item });
     ok(res, { item });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -477,8 +460,8 @@ app.post('/api/admin/:collection/:id/trash', adminRequired, async (req, res) => 
     if (!col) return fail(res, 404, 'Unknown collection.');
     const item = await col.softDelete(req.params.id);
     if (!item) return fail(res, 404, 'Item not found.');
-    broadcast('admin:changed', { collection: req.params.collection, action: 'trash', item });
-    if (req.params.collection === 'trips') broadcast('trip:changed', { trip: item });
+    await broadcast('admin:changed', { collection: req.params.collection, action: 'trash', item });
+    if (req.params.collection === 'trips') await broadcast('trip:changed', { trip: item });
     ok(res, { item });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -489,8 +472,8 @@ app.post('/api/admin/:collection/:id/restore', adminRequired, async (req, res) =
     if (!col) return fail(res, 404, 'Unknown collection.');
     const item = await col.restore(req.params.id);
     if (!item) return fail(res, 404, 'Item not found.');
-    broadcast('admin:changed', { collection: req.params.collection, action: 'restore', item });
-    if (req.params.collection === 'trips') broadcast('trip:changed', { trip: item });
+    await broadcast('admin:changed', { collection: req.params.collection, action: 'restore', item });
+    if (req.params.collection === 'trips') await broadcast('trip:changed', { trip: item });
     ok(res, { item });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -502,8 +485,8 @@ app.delete('/api/admin/:collection/:id', adminRequired, async (req, res) => {
     const item = await col.get(req.params.id);
     if (!item) return fail(res, 404, 'Item not found.');
     await col.hardDelete(req.params.id);
-    broadcast('admin:changed', { collection: req.params.collection, action: 'delete', id: req.params.id });
-    if (req.params.collection === 'trips') broadcast('trip:changed', { trip: { ...item, deleted_at: new Date().toISOString() } });
+    await broadcast('admin:changed', { collection: req.params.collection, action: 'delete', id: req.params.id });
+    if (req.params.collection === 'trips') await broadcast('trip:changed', { trip: { ...item, deleted_at: new Date().toISOString() } });
     ok(res, { message: 'Permanently deleted.' });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -513,28 +496,40 @@ app.post('/api/admin/bookings/:id/confirm', adminRequired, async (req, res) => {
     const b = await db.bookings.get(req.params.id);
     if (!b) return fail(res, 404, 'Booking not found.');
     const updated = await db.bookings.update(b.id, { status: 'Confirmed' });
-    broadcast('booking:changed', { booking: updated });
-    notifyUser(b.user_id, 'booking:changed', { booking: updated });
+    await broadcast('booking:changed', { booking: updated });
+    await notifyUser(b.user_id, 'booking:changed', { booking: updated });
     ok(res, { booking: updated });
   } catch (e) { fail(res, 500, e.message); }
 });
 
-// ---------- serve client build (if present) ----------
-const clientDist = path.join(__dirname, '..', 'client', 'dist');
-if (fs.existsSync(clientDist)) {
-  app.use(express.static(clientDist));
-  app.get('*', (req, res) => {
-    if (req.path.startsWith('/api')) return fail(res, 404, 'API route not found.');
-    res.sendFile(path.join(clientDist, 'index.html'));
-  });
+// Unknown API route — JSON, not Express's default HTML 404 page.
+app.use('/api', (req, res) => fail(res, 404, 'API route not found.'));
+
+// ---------- module entry ----------
+// One-time init: verify the DB backend + make sure the admin exists.
+// Runs once per server instance locally, or once per cold start on Vercel.
+// Init must never take the API down, so failures are logged, not thrown.
+let readyPromise = null;
+function ready() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      try { await db.probe(); } catch (e) { console.error('[paksafar] db probe failed:', e.message); }
+      try { await ensureAdmin(); } catch (e) { console.error('[paksafar] ensureAdmin failed:', e.message); }
+    })();
+  }
+  return readyPromise;
 }
 
-// ---------- start ----------
-(async () => {
-  await db.probe();
-  await ensureAdmin();
-  server.listen(PORT, () => {
-    console.log(`[paksafar] API listening on http://localhost:${PORT}`);
-    console.log(`[paksafar] database mode: ${db.mode} — ${db.modeNote}`);
-  });
-})();
+// Local dev only: `node server/index.js` starts a listening server.
+// On Vercel, api/index.js requires this module and calls the app directly.
+if (require.main === module) {
+  (async () => {
+    await ready();
+    app.listen(PORT, () => {
+      console.log(`[paksafar] API listening on http://localhost:${PORT}`);
+      console.log(`[paksafar] database mode: ${db.mode} — ${db.modeNote}`);
+    });
+  })();
+}
+
+module.exports = { app, ready };
