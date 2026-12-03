@@ -40,6 +40,10 @@ body { @apply bg-[#FAF8F5] text-slate-800 font-sans antialiased; }
 .anim-sun { animation: sunPulse 6s ease-in-out infinite; }
 .anim-wiggle { animation: wiggle 3.5s ease-in-out infinite; }
 
+/* dropdown menu pop-in — quick and subtle, not a slow page animation */
+@keyframes menuPop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.menu-pop { animation: menuPop 0.18s ease both; transform-origin: top center; }
+
 .skeleton { background: linear-gradient(90deg, #DCE5F2 25%, #EFF3FA 50%, #DCE5F2 75%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 0.75rem; }
 
 /* page transitions */

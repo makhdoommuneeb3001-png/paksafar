@@ -13,9 +13,7 @@ const FIELDS = {
     { k: 'days', label: 'Days', type: 'number' }, { k: 'price', label: 'Price (PKR)', type: 'number' },
     { k: 'previous_price', label: 'Previous price (PKR, for price-drop badge)', type: 'number' },
     { k: 'best_season', label: 'Best season', type: 'text' },
-    { k: 'group_size', label: 'Group size', type: 'number' }, { k: 'seats_total', label: 'Total seats', type: 'number' },
     { k: 'seats_left', label: 'Seats left (live)', type: 'number' },
-    { k: 'rating', label: 'Rating', type: 'number' },
     { k: 'road_status', label: 'Road / season status', type: 'text' },
     { k: 'pickup', label: 'Pickup point', type: 'text' },
     { k: 'deal_of_week', label: 'Deal of the week', type: 'checkbox' },
@@ -66,7 +64,7 @@ const FIELDS = {
   ],
   group_departures: [
     { k: 'trip_id', label: 'Trip ID', type: 'text' }, { k: 'travel_date', label: 'Travel date', type: 'text' },
-    { k: 'people_joined', label: 'People joined', type: 'number' }, { k: 'max_size', label: 'Max size', type: 'number' },
+    { k: 'people_joined', label: 'People joined', type: 'number' },
   ],
   price_alerts: [
     { k: 'target_price', label: 'Target price (PKR)', type: 'number' },
@@ -223,6 +221,7 @@ export default function Admin() {
           <form onSubmit={saveEdit} onClick={(e) => e.stopPropagation()} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-lift sm:rounded-3xl sm:p-6">
             <h3 className="font-display text-xl font-bold">{editing.item ? `Edit — ${label(editing.item)}` : `Add new ${COLLECTIONS.find((c) => c.key === col).label.slice(0, -1)}`}</h3>
             {col === 'trips' && <p className="mt-1 text-sm text-brand-900">⚠️ Lowering the price here records price history, shows the “Price Dropped” badge, and notifies users with alerts.</p>}
+            {col === 'trips' && <p className="mt-1 text-sm text-slate-500">⭐ Rating &amp; review count are calculated automatically from real traveller reviews — manage them in the Reviews tab. Group size and total seats are fixed at 30 for every trip.</p>}
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {FIELDS[col].map((f) => (
                 <div key={f.k} className={f.type === 'textarea' || f.type === 'json' ? 'sm:col-span-2' : ''}>

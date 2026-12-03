@@ -45,7 +45,7 @@ create table if not exists group_departures (
   trip_id text references trips(id) on delete cascade,
   travel_date date,
   people_joined int default 1,
-  max_size int default 12,
+  max_size int default 30,
   created_at timestamptz default now(),
   updated_at timestamptz default now(),
   deleted_at timestamptz

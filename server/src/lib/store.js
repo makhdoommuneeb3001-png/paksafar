@@ -44,9 +44,10 @@ const mem = {
   price_alerts: new Map(),
   price_history: [],
   group_departures: new Map([
-    ['dep-hunza-1', { id: 'dep-hunza-1', trip_id: 'trip-hunza', travel_date: '2026-12-20', people_joined: 6, max_size: 14, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
-    ['dep-naran-1', { id: 'dep-naran-1', trip_id: 'trip-naran', travel_date: '2026-12-18', people_joined: 9, max_size: 16, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
-    ['dep-neelum-1', { id: 'dep-neelum-1', trip_id: 'trip-neelum', travel_date: '2026-12-25', people_joined: 4, max_size: 12, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
+    // Max group size is 30 everywhere — departures are no exception.
+    ['dep-hunza-1', { id: 'dep-hunza-1', trip_id: 'trip-hunza', travel_date: '2026-12-20', people_joined: 6, max_size: 30, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
+    ['dep-naran-1', { id: 'dep-naran-1', trip_id: 'trip-naran', travel_date: '2026-12-18', people_joined: 9, max_size: 30, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
+    ['dep-neelum-1', { id: 'dep-neelum-1', trip_id: 'trip-neelum', travel_date: '2026-12-25', people_joined: 4, max_size: 30, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), deleted_at: null }],
   ]),
 };
 

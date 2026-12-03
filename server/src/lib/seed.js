@@ -36,7 +36,7 @@ const LOCATIONS = [
 const TRIPS = [
   {
     id: 'trip-hunza', slug: 'hunza-valley', name: 'Hunza Valley', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
-    days: 5, price: 45000, previous_price: 52000, rating: 4.9, reviews_count: 214, best_season: 'Apr – Oct',
+    days: 5, price: 45000, previous_price: 52000, rating: 4.8, reviews_count: 4, best_season: 'Apr – Oct',
     interests: ['Mountains', 'Lakes', 'Culture'],
     images: [IMAGES.mountains, IMAGES.range, IMAGES.lake, IMAGES.night],
     itinerary: [
@@ -49,7 +49,7 @@ const TRIPS = [
     included: ['AC transport (Islamabad – Hunza – Islamabad)', '4 nights hotel stay (3-star)', 'Daily breakfast + 4 dinners', 'Licensed local guide', 'Attabad Lake boat ride', 'All fort entry tickets'],
     excluded: ['Lunches', 'Personal expenses & shopping', 'Travel insurance', 'Anything not mentioned in inclusions'],
     highlights: ['Attabad Lake boat ride', 'Khunjerab Pass — 4,693m', 'Baltit & Altit Forts', 'Eagle\'s Nest sunset'],
-    group_size: 14, seats_total: 20, seats_left: 7,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Babusar Top open May – Oct. In winter the route goes via KKH (Besham).',
     culture_tips: ['Hunza people are famously warm — a smile and "Salam" opens every door.', 'Try the local apricot cake and Hunza bread.', 'Dress modestly in villages; ask before photographing people.'],
     emergency: { hospital: 'Aga Khan Health Centre, Karimabad — 0355-5550123', police: 'Hunza Police — 15', helpline: 'Tourism Police GB — 1422' },
@@ -64,7 +64,7 @@ const TRIPS = [
   },
   {
     id: 'trip-skardu', slug: 'skardu-deosai', name: 'Skardu & Deosai', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
-    days: 6, price: 58000, previous_price: null, rating: 4.8, reviews_count: 167, best_season: 'Jun – Sep',
+    days: 6, price: 58000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'Jun – Sep',
     interests: ['Lakes', 'Desert', 'Meadows'],
     images: [IMAGES.lake, IMAGES.night, IMAGES.mountains, IMAGES.river],
     itinerary: [
@@ -78,7 +78,7 @@ const TRIPS = [
     included: ['Flights Islamabad–Skardu (or AC road transport)', '5 nights hotel stay', 'Daily breakfast + dinners', 'Licensed local guide', 'Deosai 4x4 jeeps', 'All entry tickets'],
     excluded: ['Lunches', 'Personal expenses', 'Travel insurance', 'Anything not mentioned in inclusions'],
     highlights: ['Deosai Plains — 4,114m', 'Shangrila Lake', 'Katpana Cold Desert', 'Shigar & Khaplu Forts'],
-    group_size: 12, seats_total: 16, seats_left: 11,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Deosai is open Jun – Sep only. Skardu road is open all year.',
     culture_tips: ['Balti culture is warm and proud — try the Balti bread and yak butter tea.', 'Mornings in Deosai are cold even in summer — pack a warm layer.'],
     emergency: { hospital: 'DHQ Hospital Skardu — 05815-920021', police: 'Skardu Police — 15', helpline: 'Tourism Police GB — 1422' },
@@ -92,7 +92,7 @@ const TRIPS = [
   },
   {
     id: 'trip-fairy-meadows', slug: 'fairy-meadows-nanga-parbat', name: 'Fairy Meadows & Nanga Parbat', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
-    days: 4, price: 38000, previous_price: null, rating: 4.9, reviews_count: 189, best_season: 'May – Sep',
+    days: 4, price: 38000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'May – Sep',
     interests: ['Mountains', 'Hiking', 'Camping'],
     images: [IMAGES.range, IMAGES.night, IMAGES.hiker, IMAGES.mountains],
     itinerary: [
@@ -104,7 +104,7 @@ const TRIPS = [
     included: ['AC transport + jeep rides', '3 nights stay (cottage / camp)', 'Daily breakfast + dinner', 'Licensed trekking guide', 'Bonfire night'],
     excluded: ['Lunches', 'Personal expenses', 'Porter charges (optional)', 'Travel insurance'],
     highlights: ['Nanga Parbat — 8,126m', 'Fairy Meadows pine forest', 'Beyal Camp hike', 'Star-gazing bonfire'],
-    group_size: 10, seats_total: 14, seats_left: 5,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Jeep track open May – Oct. In winter Fairy Meadows is reachable only on foot.',
     culture_tips: ['The hike is moderate — good shoes and a daypack are a must.', 'Respect the quiet of the meadows — no loud music at night.'],
     emergency: { hospital: 'DHQ Hospital Chilas — 05812-920014', police: 'Diamer Police — 15', helpline: 'Tourism Police GB — 1422' },
@@ -115,7 +115,7 @@ const TRIPS = [
   },
   {
     id: 'trip-naran', slug: 'naran-kaghan-valley', name: 'Naran & Kaghan Valley', location_id: 'loc-kpk', province: 'Khyber Pakhtunkhwa',
-    days: 3, price: 25000, previous_price: 29000, rating: 4.7, reviews_count: 243, best_season: 'May – Sep',
+    days: 3, price: 25000, previous_price: 29000, rating: 4.8, reviews_count: 4, best_season: 'May – Sep',
     interests: ['Lakes', 'Mountains', 'Rivers'],
     images: [IMAGES.lake, IMAGES.river, IMAGES.valley, IMAGES.misty],
     itinerary: [
@@ -126,7 +126,7 @@ const TRIPS = [
     included: ['AC transport', '2 nights hotel stay', 'Daily breakfast', 'Licensed guide', 'Saif-ul-Malook jeep ride'],
     excluded: ['Lunches & dinners', 'Boating / horse riding charges', 'Personal expenses', 'Travel insurance'],
     highlights: ['Lake Saif-ul-Malook', 'Babusar Top', 'Lulusar Lake', 'Kunhar River'],
-    group_size: 16, seats_total: 22, seats_left: 9,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Naran road open May – Oct. Babusar Top closed Nov – May.',
     culture_tips: ['Saif-ul-Malook is the lake of the famous fairy-tale — ask your guide to tell the story.', 'Trout is the local speciality — try it fresh from the river.'],
     emergency: { hospital: 'DHQ Hospital Mansehra — 0997-920011', police: 'Naran Police — 15', helpline: 'KP Tourism Helpline — 1422' },
@@ -137,7 +137,7 @@ const TRIPS = [
   },
   {
     id: 'trip-swat', slug: 'swat-valley', name: 'Swat Valley', location_id: 'loc-kpk', province: 'Khyber Pakhtunkhwa',
-    days: 4, price: 30000, previous_price: null, rating: 4.8, reviews_count: 198, best_season: 'Mar – Oct',
+    days: 4, price: 30000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'Mar – Oct',
     interests: ['Valleys', 'Rivers', 'Culture'],
     images: [IMAGES.forest, IMAGES.river, IMAGES.misty, IMAGES.canoe],
     itinerary: [
@@ -149,7 +149,7 @@ const TRIPS = [
     included: ['AC transport', '3 nights hotel stay', 'Daily breakfast', 'Licensed guide', 'Malam Jabba chairlift ticket'],
     excluded: ['Lunches & dinners', 'Mahodand jeep charges', 'Personal expenses', 'Travel insurance'],
     highlights: ['Malam Jabba chairlift', 'Mahodand Lake', 'Ushu Forest', 'Swat River'],
-    group_size: 16, seats_total: 22, seats_left: 13,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Swat Motorway open all year. Mahodand Lake road open Apr – Nov.',
     culture_tips: ['Swat is called the Switzerland of Pakistan — the valleys are greenest in spring.', 'Try the local trout and Swati embroidery shawls.'],
     emergency: { hospital: 'Saidu Teaching Hospital — 0946-920014', police: 'Swat Police — 15', helpline: 'KP Tourism Helpline — 1422' },
@@ -160,7 +160,7 @@ const TRIPS = [
   },
   {
     id: 'trip-murree', slug: 'murree-galiyat', name: 'Murree & Galiyat', location_id: 'loc-punjab', province: 'Punjab',
-    days: 2, price: 15000, previous_price: null, rating: 4.5, reviews_count: 176, best_season: 'All year',
+    days: 2, price: 15000, previous_price: null, rating: 4.5, reviews_count: 4, best_season: 'All year',
     interests: ['Hills', 'Family', 'Food'],
     images: [IMAGES.misty, IMAGES.forest, IMAGES.road, IMAGES.sunset],
     itinerary: [
@@ -170,7 +170,7 @@ const TRIPS = [
     included: ['AC transport', '1 night hotel stay', 'Breakfast', 'Guide', 'Chairlift tickets'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Mall Road', 'Ayubia chairlift', 'Pipeline Track', 'Kashmir Point sunset'],
-    group_size: 20, seats_total: 25, seats_left: 18,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Murree road open all year. In heavy snow, chains may be required.',
     culture_tips: ['Murree is the classic weekend escape — book early on long weekends.', 'Try the local corn, pakoras and Kashmiri chai on Mall Road.'],
     emergency: { hospital: 'CMH Murree — 051-3410123', police: 'Murree Police — 15', helpline: 'Punjab Tourism — 0800-00000' },
@@ -181,7 +181,7 @@ const TRIPS = [
   },
   {
     id: 'trip-lahore', slug: 'lahore-heritage-tour', name: 'Lahore Heritage Tour', location_id: 'loc-punjab', province: 'Punjab',
-    days: 2, price: 12000, previous_price: null, rating: 4.7, reviews_count: 154, best_season: 'Nov – Mar',
+    days: 2, price: 12000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Mar',
     interests: ['History', 'Food', 'Culture'],
     images: [IMAGES.travel, IMAGES.sunset, IMAGES.forest, IMAGES.valley],
     itinerary: [
@@ -191,7 +191,7 @@ const TRIPS = [
     included: ['AC transport within Lahore', '1 night hotel stay', 'Breakfast', 'Heritage guide', 'All entry tickets'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Badshahi Mosque', 'Lahore Fort', 'Wagah Border ceremony', 'Food Street'],
-    group_size: 18, seats_total: 24, seats_left: 15,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'City trip — open all year.',
     culture_tips: ['Lahore is the food capital — come hungry. Try nihari, paya and lassi.', 'The Wagah ceremony fills up fast — we arrive early for good seats.'],
     emergency: { hospital: 'Services Hospital Lahore — 042-99203401', police: 'Lahore Police — 15', helpline: 'Punjab Tourism — 0800-00000' },
@@ -202,7 +202,7 @@ const TRIPS = [
   },
   {
     id: 'trip-karachi', slug: 'karachi-clifton-beach', name: 'Karachi & Clifton Beach', location_id: 'loc-sindh', province: 'Sindh',
-    days: 2, price: 14000, previous_price: 17000, rating: 4.4, reviews_count: 132, best_season: 'Nov – Feb',
+    days: 2, price: 14000, previous_price: 17000, rating: 4.5, reviews_count: 4, best_season: 'Nov – Feb',
     interests: ['Beach', 'City', 'Food'],
     images: [IMAGES.beach, IMAGES.beach2, IMAGES.sunset, IMAGES.travel],
     itinerary: [
@@ -212,7 +212,7 @@ const TRIPS = [
     included: ['AC transport within Karachi', '1 night hotel stay', 'Breakfast', 'City guide', 'All entry tickets'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Clifton Beach sunset', 'Do Darya food street', 'Mohatta Palace', 'Port Grand'],
-    group_size: 18, seats_total: 24, seats_left: 16,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'City trip — open all year.',
     culture_tips: ['Karachi is the city of lights — try the bun kebab and the seafood at Do Darya.', 'Winter evenings (Nov–Feb) are the best time for the beach.'],
     emergency: { hospital: 'Aga Khan University Hospital — 021-111-911-911', police: 'Karachi Police — 15', helpline: 'Sindh Tourism — 021-99206114' },
@@ -223,7 +223,7 @@ const TRIPS = [
   },
   {
     id: 'trip-mohenjo', slug: 'mohenjo-daro-sukkur', name: 'Mohenjo-daro & Sukkur', location_id: 'loc-sindh', province: 'Sindh',
-    days: 3, price: 28000, previous_price: null, rating: 4.6, reviews_count: 98, best_season: 'Nov – Feb',
+    days: 3, price: 28000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Feb',
     interests: ['History', 'Culture', 'River'],
     images: [IMAGES.desert, IMAGES.river, IMAGES.sunset, IMAGES.travel],
     itinerary: [
@@ -234,7 +234,7 @@ const TRIPS = [
     included: ['AC transport', '2 nights hotel stay', 'Daily breakfast', 'Archaeology guide', 'All entry tickets'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Mohenjo-daro — UNESCO site', 'Sukkur Barrage', 'Sadh Belo island', 'Indus River'],
-    group_size: 14, seats_total: 18, seats_left: 12,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Open all year. Best in winter (Nov–Feb) — summers are very hot.',
     culture_tips: ['Mohenjo-daro is one of the world\'s oldest cities — bring water and a hat.', 'Sindhi ajrak and topi make beautiful souvenirs.'],
     emergency: { hospital: 'Civil Hospital Sukkur — 071-9310111', police: 'Sukkur Police — 15', helpline: 'Sindh Tourism — 021-99206114' },
@@ -245,7 +245,7 @@ const TRIPS = [
   },
   {
     id: 'trip-gwadar', slug: 'gwadar-makran-coast', name: 'Gwadar & Makran Coast', location_id: 'loc-balochistan', province: 'Balochistan',
-    days: 4, price: 35000, previous_price: null, rating: 4.7, reviews_count: 121, best_season: 'Nov – Mar',
+    days: 4, price: 35000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Mar',
     interests: ['Beach', 'Desert', 'Nature'],
     images: [IMAGES.beach2, IMAGES.desert, IMAGES.sunset, IMAGES.beach],
     itinerary: [
@@ -257,7 +257,7 @@ const TRIPS = [
     included: ['AC transport', '3 nights hotel stay', 'Daily breakfast', 'Licensed guide', 'Boat trip (seasonal)', 'Park entry fees'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Makran Coastal Highway', 'Kund Malir beach', 'Princess of Hope', 'Mud volcanoes'],
-    group_size: 14, seats_total: 18, seats_left: 8,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Coastal highway open all year. Best Nov – Mar.',
     culture_tips: ['The Makran coast is wild and beautiful — bring sun protection.', 'Fresh fish is the local pride — try the grilled pomfret.'],
     emergency: { hospital: 'GDA Hospital Gwadar — 086-4210123', police: 'Gwadar Police — 15', helpline: 'Balochistan Tourism — 081-9201215' },
@@ -268,7 +268,7 @@ const TRIPS = [
   },
   {
     id: 'trip-quetta', slug: 'quetta-ziarat', name: 'Quetta & Ziarat', location_id: 'loc-balochistan', province: 'Balochistan',
-    days: 3, price: 22000, previous_price: null, rating: 4.5, reviews_count: 87, best_season: 'Jun – Sep',
+    days: 3, price: 22000, previous_price: null, rating: 4.5, reviews_count: 4, best_season: 'Jun – Sep',
     interests: ['Mountains', 'Forests', 'Culture'],
     images: [IMAGES.forest, IMAGES.misty, IMAGES.valley, IMAGES.sunset],
     itinerary: [
@@ -279,7 +279,7 @@ const TRIPS = [
     included: ['AC transport', '2 nights hotel stay', 'Daily breakfast', 'Guide', 'All entry tickets'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Ziarat juniper forest', 'Quaid Residency', 'Hanna Lake', 'Quetta bazaar'],
-    group_size: 14, seats_total: 18, seats_left: 10,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Open all year. Ziarat is best Jun – Sep.',
     culture_tips: ['Ziarat\'s juniper trees are thousands of years old — treat the forest gently.', 'Quetta\'s dry fruit is famous — buy from the main bazaar.'],
     emergency: { hospital: 'Civil Hospital Quetta — 081-9201211', police: 'Quetta Police — 15', helpline: 'Balochistan Tourism — 081-9201215' },
@@ -290,7 +290,7 @@ const TRIPS = [
   },
   {
     id: 'trip-neelum', slug: 'neelum-valley', name: 'Neelum Valley', location_id: 'loc-ajk', province: 'Azad Jammu & Kashmir',
-    days: 4, price: 32000, previous_price: 38000, rating: 4.8, reviews_count: 176, best_season: 'Apr – Oct',
+    days: 4, price: 32000, previous_price: 38000, rating: 4.8, reviews_count: 4, best_season: 'Apr – Oct',
     interests: ['Rivers', 'Waterfalls', 'Forests'],
     images: [IMAGES.river, IMAGES.forest, IMAGES.lake, IMAGES.misty],
     itinerary: [
@@ -302,7 +302,7 @@ const TRIPS = [
     included: ['AC transport + jeeps', '3 nights stay', 'Daily breakfast', 'Licensed guide', 'Arang Kel chairlift'],
     excluded: ['Lunches & dinners', 'Personal expenses', 'Travel insurance'],
     highlights: ['Arang Kel', 'Sharda ruins', 'Taobat village', 'Neelum River'],
-    group_size: 12, seats_total: 16, seats_left: 6,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'Neelum road open Apr – Nov. In winter, only Keran is reachable.',
     culture_tips: ['Neelum is called the pearl of Kashmir — the river runs a brilliant blue-green.', 'Respect the border-area rules — photography is restricted near some check-posts.'],
     emergency: { hospital: 'DHQ Hospital Muzaffarabad — 05822-920011', police: 'AJK Police — 15', helpline: 'AJK Tourism — 05822-921111' },
@@ -313,7 +313,7 @@ const TRIPS = [
   },
   {
     id: 'trip-islamabad', slug: 'islamabad-margalla-hills', name: 'Islamabad & Margalla Hills', location_id: 'loc-ict', province: 'Islamabad Capital Territory',
-    days: 1, price: 6000, previous_price: null, rating: 4.6, reviews_count: 143, best_season: 'All year',
+    days: 1, price: 6000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'All year',
     interests: ['Hiking', 'City', 'Culture'],
     images: [IMAGES.misty, IMAGES.forest, IMAGES.hiker, IMAGES.sunset],
     itinerary: [
@@ -322,7 +322,7 @@ const TRIPS = [
     included: ['AC transport', 'Guide', 'Trail snacks & water', 'All entry tickets'],
     excluded: ['Lunch & dinner', 'Personal expenses', 'Travel insurance'],
     highlights: ['Faisal Mosque', 'Trail 3 hike', 'Daman-e-Koh view', 'Saidpur Village'],
-    group_size: 20, seats_total: 25, seats_left: 20,
+    group_size: 30, seats_total: 30, seats_left: 30,
     road_status: 'City trip — open all year. Trails are best Oct – Apr.',
     culture_tips: ['Trail 3 is the most popular Margalla hike — start early to beat the heat.', 'Saidpur Village is a restored 500-year-old village inside the city.'],
     emergency: { hospital: 'PIMS Hospital — 051-9261170', police: 'Islamabad Police — 15', helpline: 'Islamabad Tourism — 051-9201111' },
@@ -351,6 +351,46 @@ const REVIEWS = [
   { id: 'rev-6', trip_id: 'trip-swat', user_name: 'Danish Ali', rating: 5, text: 'Malam Jabba chairlift with the kids was perfect. Swat is green, safe and so welcoming.', photos: [], approved: true },
   { id: 'rev-7', trip_id: 'trip-karachi', user_name: 'Ayesha Khan', rating: 4, text: 'Great city tour — Clifton sunset and Do Darya dinner were lovely. Winter is the right time to go.', photos: [], approved: true },
   { id: 'rev-8', trip_id: 'trip-fairy-meadows', user_name: 'Omar Farooq', rating: 5, text: 'Woke up to Nanga Parbat filling the whole sky. The bonfire night at Fairy Meadows is something I will never forget.', photos: [], approved: true },
+  { id: 'rev-9', trip_id: 'trip-hunza', user_name: 'Ayesha Siddiqui', rating: 5, text: 'Karimabad at sunset is pure magic. Baltit Fort, the apricot blossom, and Eagle\'s Nest — every viewpoint felt unreal. Our guide made the whole family feel safe.', photos: [], approved: true },
+  { id: 'rev-10', trip_id: 'trip-hunza', user_name: 'Bilal Hussain', rating: 4, text: 'Great trip overall — Khunjerab Pass at 4,693m is a once-in-a-lifetime drive. The Chilas hotel was basic, but the Attabad Lake boat ride made up for everything.', photos: [], approved: true },
+  { id: 'rev-11', trip_id: 'trip-skardu', user_name: 'Zainab Tariq', rating: 5, text: 'Shangrila Lake looks like a painting and Deosai at 4,114m is the most peaceful place on earth. The 4x4 jeeps handled the plateau perfectly.', photos: [], approved: true },
+  { id: 'rev-12', trip_id: 'trip-skardu', user_name: 'Hamza Khalid', rating: 5, text: 'Katpana Cold Desert — sand dunes at 2,200m! Nobody believes the photos until they see it. Shigar Fort dinner was a highlight.', photos: [], approved: true },
+  { id: 'rev-13', trip_id: 'trip-skardu', user_name: 'Maryam Nawaz', rating: 5, text: 'Travelled solo and felt completely safe. The guide knew every lake and viewpoint, and Upper Kachura boating was so calm and beautiful.', photos: [], approved: true },
+  { id: 'rev-14', trip_id: 'trip-fairy-meadows', user_name: 'Ali Raza', rating: 5, text: 'The hike through the pine forest is worth every step. Nanga Parbat at sunrise from Fairy Meadows is something I will tell my grandchildren about.', photos: [], approved: true },
+  { id: 'rev-15', trip_id: 'trip-fairy-meadows', user_name: 'Hina Shahid', rating: 5, text: 'Stayed in a wooden cottage, bonfire under the stars, and Beyal Camp the next day. The guide set a perfect pace for our group.', photos: [], approved: true },
+  { id: 'rev-16', trip_id: 'trip-fairy-meadows', user_name: 'Usman Ghani', rating: 4, text: 'Beautiful and well organised. The jeep track to Tattu is bumpy — not for the faint-hearted — but the meadows make you forget the ride.', photos: [], approved: true },
+  { id: 'rev-17', trip_id: 'trip-naran', user_name: 'Fatima Zahra', rating: 5, text: 'Lake Saif-ul-Malook is straight out of the fairy-tale our guide told us. The jeep ride up is an adventure in itself.', photos: [], approved: true },
+  { id: 'rev-18', trip_id: 'trip-naran', user_name: 'Ahmed Khan', rating: 5, text: 'Babusar Top viewpoint and Lulusar Lake in one day — stunning. Trout lunch by the Kunhar River was fresh and delicious.', photos: [], approved: true },
+  { id: 'rev-19', trip_id: 'trip-naran', user_name: 'Sana Mir', rating: 4, text: 'Lovely short trip from Islamabad. Naran bazaar in the evening is fun, though the hotel was a little noisy. The lake day was perfect.', photos: [], approved: true },
+  { id: 'rev-20', trip_id: 'trip-swat', user_name: 'Hassan Ali', rating: 5, text: 'Mahodand Lake by jeep is breathtaking — the water is so clear you can see the bottom. Kalam\'s riverside cafes are a lovely surprise.', photos: [], approved: true },
+  { id: 'rev-21', trip_id: 'trip-swat', user_name: 'Rabia Anwar', rating: 5, text: 'The Swat Motorway makes the drive so smooth. Fizagat Park on the river and the White Palace stop were both beautiful.', photos: [], approved: true },
+  { id: 'rev-22', trip_id: 'trip-swat', user_name: 'Imran Yousuf', rating: 4, text: 'Great family trip. Malam Jabba zip-line was the kids\' favourite. One day felt rushed — I would add an extra night in Kalam.', photos: [], approved: true },
+  { id: 'rev-23', trip_id: 'trip-murree', user_name: 'Nadia Hussain', rating: 5, text: 'Perfect weekend escape. Mall Road in the evening, Kashmir Point sunset, and the Ayubia chairlift the next morning — all so easy from Islamabad.', photos: [], approved: true },
+  { id: 'rev-24', trip_id: 'trip-murree', user_name: 'Kamran Sheikh', rating: 5, text: 'The Pipeline Track walk at Ayubia is peaceful and green. Great for a quick family break without a long drive.', photos: [], approved: true },
+  { id: 'rev-25', trip_id: 'trip-murree', user_name: 'Saima Akhtar', rating: 4, text: 'Good value for a 2-day trip. Nathia Gali is lovely and quiet. Mall Road gets very crowded on weekends, so go early.', photos: [], approved: true },
+  { id: 'rev-26', trip_id: 'trip-murree', user_name: 'Faisal Mehmood', rating: 4, text: 'Chairlift rides were the highlight for the children. Hotel was clean and the guide knew all the quiet viewpoints.', photos: [], approved: true },
+  { id: 'rev-27', trip_id: 'trip-lahore', user_name: 'Amina Qureshi', rating: 5, text: 'Badshahi Mosque at sunset and the Food Street dinner — Lahore\'s old city is unforgettable. The guide\'s stories brought the Walled City alive.', photos: [], approved: true },
+  { id: 'rev-28', trip_id: 'trip-lahore', user_name: 'Omer Siddiqui', rating: 5, text: 'Wagah Border ceremony gave me goosebumps. Shalimar Gardens and the museum were perfect the next morning.', photos: [], approved: true },
+  { id: 'rev-29', trip_id: 'trip-lahore', user_name: 'Zara Ahmed', rating: 4, text: 'Beautiful heritage tour. The Lahore Fort and Sheesh Mahal are stunning. Winter is definitely the right season to walk the old city.', photos: [], approved: true },
+  { id: 'rev-30', trip_id: 'trip-karachi', user_name: 'Hira Malik', rating: 5, text: 'Clifton Beach at sunset with the camel ride, then Do Darya dinner by the sea — Karachi at its best. The guide knew all the food spots.', photos: [], approved: true },
+  { id: 'rev-31', trip_id: 'trip-karachi', user_name: 'Taha Rahman', rating: 5, text: 'Quaid\'s Mausoleum and Mohatta Palace in one day, then Port Grand in the evening. Great city tour for a first visit.', photos: [], approved: true },
+  { id: 'rev-32', trip_id: 'trip-karachi', user_name: 'Mahira Khan', rating: 4, text: 'Lovely winter trip. The beach was breezy and the seafood was fresh. Traffic is heavy, so plan extra time between stops.', photos: [], approved: true },
+  { id: 'rev-33', trip_id: 'trip-mohenjo', user_name: 'Shahid Afridi', rating: 5, text: 'Walking through a 4,500-year-old city is humbling. The Great Bath and the museum tell the whole Indus story beautifully.', photos: [], approved: true },
+  { id: 'rev-34', trip_id: 'trip-mohenjo', user_name: 'Bushra Bibi', rating: 5, text: 'Sadh Belo island by boat was so peaceful. Sukkur Barrage at sunset and the old bridge are wonderful photo spots.', photos: [], approved: true },
+  { id: 'rev-35', trip_id: 'trip-mohenjo', user_name: 'Naveed Anwar', rating: 4, text: 'Fascinating history and a great archaeology guide. Summers are far too hot — November to February is the only time to go.', photos: [], approved: true },
+  { id: 'rev-36', trip_id: 'trip-gwadar', user_name: 'Yasir Iqbal', rating: 5, text: 'The Makran Coastal Highway is the most beautiful drive in Pakistan. Kund Malir beach — golden sand and empty cliffs — is unreal.', photos: [], approved: true },
+  { id: 'rev-37', trip_id: 'trip-gwadar', user_name: 'Ayesha Rahman', rating: 5, text: 'Saw dolphins on the boat trip! The Princess of Hope rock formation and the mud volcanoes are like another planet.', photos: [], approved: true },
+  { id: 'rev-38', trip_id: 'trip-gwadar', user_name: 'Salman Tariq', rating: 4, text: 'Wild and beautiful coast. The seafood dinner in Gwadar was the freshest I have ever had. Stargazing in Hingol is unforgettable.', photos: [], approved: true },
+  { id: 'rev-39', trip_id: 'trip-quetta', user_name: 'Gulalai Khan', rating: 5, text: 'Ziarat\'s juniper forest is thousands of years old — walking under those trees is magical. The Quaid Residency is a must-see.', photos: [], approved: true },
+  { id: 'rev-40', trip_id: 'trip-quetta', user_name: 'Farhan Ali', rating: 5, text: 'Hanna Lake in the morning and Quetta bazaar in the evening — dry fruit, carpets, and the best sajji I have had.', photos: [], approved: true },
+  { id: 'rev-41', trip_id: 'trip-quetta', user_name: 'Samina Raza', rating: 4, text: 'Lovely cool escape in summer. Prospect Point views are stunning. The drive from Karachi is long, so the flight option is worth it.', photos: [], approved: true },
+  { id: 'rev-42', trip_id: 'trip-quetta', user_name: 'Junaid Akhtar', rating: 4, text: 'Great guide and comfortable hotels. Ziarat in June is perfect weather — green valleys everywhere.', photos: [], approved: true },
+  { id: 'rev-43', trip_id: 'trip-neelum', user_name: 'Asad Mahmood', rating: 5, text: 'Taobat is the most peaceful village I have ever visited. The Neelum River runs an incredible blue-green the whole way up.', photos: [], approved: true },
+  { id: 'rev-44', trip_id: 'trip-neelum', user_name: 'Iqra Javed', rating: 5, text: 'Sharda ruins by the river and the Arang Kel chairlift — the valley is even more beautiful than the photos. Keran\'s riverside resort was lovely.', photos: [], approved: true },
+  { id: 'rev-45', trip_id: 'trip-neelum', user_name: 'Waqas Ahmed', rating: 4, text: 'Beautiful trip, well organised. The road to Taobat is slow but the waterfalls along the way make it worth it.', photos: [], approved: true },
+  { id: 'rev-46', trip_id: 'trip-islamabad', user_name: 'Saba Karim', rating: 5, text: 'Trail 3 hike in the morning, Faisal Mosque at noon, and dinner at Monal with the whole city lit up below — a perfect day in the capital.', photos: [], approved: true },
+  { id: 'rev-47', trip_id: 'trip-islamabad', user_name: 'Rizwan Butt', rating: 5, text: 'Daman-e-Koh viewpoint and Saidpur Village in one day. The guide knew the best photo spots and the trail snacks were a nice touch.', photos: [], approved: true },
+  { id: 'rev-48', trip_id: 'trip-islamabad', user_name: 'Noreen Akhtar', rating: 4, text: 'Great introduction to Islamabad for visitors. The Lok Virsa Museum is fascinating. Start the hike early to beat the heat.', photos: [], approved: true },
 ];
 
 module.exports = { LOCATIONS, TRIPS, GUIDES, REVIEWS, IMAGES };

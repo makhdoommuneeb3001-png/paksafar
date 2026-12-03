@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { apiClient } from '../lib/api';
 import { useApp } from '../context/AppContext';
 import TripCard from '../components/TripCard';
+import SortDropdown from '../components/SortDropdown';
 import { SkeletonCard } from '../components/Skeleton';
 import { pkr } from '../lib/format';
 
@@ -102,13 +103,7 @@ export default function Trips() {
             </div>
             <div>
               <label className="label">{t('sort')}</label>
-              <select value={sort} onChange={(e) => setParam('sort', e.target.value)} className="input">
-                <option value="">Recommended</option>
-                <option value="price-asc">{t('priceLowHigh')}</option>
-                <option value="price-desc">{t('priceHighLow')}</option>
-                <option value="rating">{t('topRated')}</option>
-                <option value="shortest">{t('shortest')}</option>
-              </select>
+              <SortDropdown value={sort} onChange={(v) => setParam('sort', v)} />
             </div>
           </div>
         </aside>

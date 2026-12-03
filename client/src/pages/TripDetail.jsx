@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 import MapView from '../components/MapView';
 import WeatherWidget from '../components/WeatherWidget';
 import BudgetCalculator from '../components/BudgetCalculator';
-import TravellersSelector from '../components/TravellersSelector';
+import TravellersSelector, { MAX_TRAVELLERS } from '../components/TravellersSelector';
 import TripCard from '../components/TripCard';
 import Reveal from '../components/Reveal';
 import { SkeletonText } from '../components/Skeleton';
@@ -134,7 +134,7 @@ export default function TripDetail() {
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               { k: '⏱️ Duration', v: `${trip.days} ${trip.days === 1 ? 'day' : 'days'}` },
-              { k: '👥 Group size', v: `Max ${trip.group_size} people` },
+              { k: '👥 Group size', v: `Max ${MAX_TRAVELLERS} people` },
               { k: '🗣️ Languages', v: (trip.languages || []).join(', ') },
               { k: '🚐 Pickup', v: trip.pickup || 'Islamabad' },
             ].map((f) => (
@@ -236,7 +236,7 @@ export default function TripDetail() {
 
           {/* reviews */}
           <section className="mt-8">
-            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">{t('reviewsTitle')} ({data.reviews?.length || 0})</h2>
+            <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">{t('reviewsTitle')} ({trip.reviews_count})</h2>
             <div className="mt-4 space-y-3">
               {(data.reviews || []).length === 0 && <p className="text-slate-500">No reviews yet — be the first to share your experience.</p>}
               {(data.reviews || []).map((r) => (

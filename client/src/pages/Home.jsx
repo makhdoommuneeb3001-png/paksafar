@@ -21,6 +21,7 @@ export default function Home() {
   const navigate = useNavigate();
   const [trips, setTrips] = useState(null);
   const [locations, setLocations] = useState([]);
+  const [allReviews, setAllReviews] = useState([]);
   const [deal, setDeal] = useState(null);
   const [q, setQ] = useState('');
   const [travellers, setTravellers] = useState(2);
@@ -31,6 +32,7 @@ export default function Home() {
   useEffect(() => {
     apiClient.trips().then((d) => { setTrips(d.trips); setDeal(d.trips.find((x) => x.deal_of_week) || null); }).catch(() => setTrips([]));
     apiClient.locations().then((d) => setLocations(d.locations)).catch(() => setLocations([]));
+    apiClient.reviews().then((d) => setAllReviews(d.reviews || [])).catch(() => setAllReviews([]));
     if (localStorage.getItem('paksafar_token')) apiClient.me().then(({ user }) => setSaved(new Set(user.wishlist || []))).catch(() => {});
   }, [liveTick]);
 
@@ -90,11 +92,13 @@ export default function Home() {
             </div>
             <button type="submit" className="btn-primary shrink-0">{t('planMyTrip')} →</button>
           </form>
+          {/* Hero stats — every number is computed from live data, never hardcoded.
+              (The old "2500+ Happy travellers" and "4.8★" were invented numbers.) */}
           <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={13} suffix="+" /></p><p className="text-sm text-white/75">Curated trips</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={2500} suffix="+" /></p><p className="text-sm text-white/75">Happy travellers</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={7} /></p><p className="text-sm text-white/75">Provinces &amp; regions</p></div>
-            <div><p className="font-display text-3xl font-extrabold text-sun-400">4.8★</p><p className="text-sm text-white/75">Average rating</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={trips ? trips.length : 13} suffix="+" /></p><p className="text-sm text-white/75">Curated trips</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400">{allReviews.length ? <CountUp to={allReviews.length} /> : '—'}</p><p className="text-sm text-white/75">Traveller reviews</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400"><CountUp to={locations.length || 7} /></p><p className="text-sm text-white/75">Provinces &amp; regions</p></div>
+            <div><p className="font-display text-3xl font-extrabold text-sun-400">{trips && trips.length ? `${(trips.reduce((s, x) => s + Number(x.rating || 0), 0) / trips.length).toFixed(1)}★` : '—'}</p><p className="text-sm text-white/75">Average rating</p></div>
           </div>
         </div>
         <div className="sun-strip absolute inset-x-0 bottom-0" />
@@ -178,22 +182,29 @@ export default function Home() {
         </div>
       </section>
 
-      {/* REVIEWS STRIP */}
+      {/* REVIEWS STRIP — real reviews from the API, never hardcoded quotes.
+          Shows the same reviews that appear on the trip detail pages, so the
+          count and the words can never disagree with the trip pages. */}
       <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
         <p className="kicker"><span className="kicker-dot" />Traveller stories</p>
         <h2 className="reveal mt-2 font-display text-2xl font-bold text-slate-900 sm:text-3xl">What travellers say</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            { name: 'Ahmed Raza — Hunza', text: 'Best trip of my life. Attabad Lake is unreal in real life — the photos do not do it justice.', stars: 5 },
-            { name: 'Mahnoor Asif — Neelum', text: 'Arang Kel is the most beautiful place I have ever seen. The chairlift ride alone is worth the trip.', stars: 5 },
-            { name: 'Omar Farooq — Fairy Meadows', text: 'Woke up to Nanga Parbat filling the whole sky. The bonfire night is something I will never forget.', stars: 5 },
-          ].map((r) => (
-            <figure key={r.name} className="reveal card p-6">
-              <div className="text-sun-500">{'★'.repeat(r.stars)}</div>
-              <blockquote className="mt-3 text-[15px] leading-relaxed text-slate-700">“{r.text}”</blockquote>
-              <figcaption className="mt-4 text-sm font-semibold text-slate-900">{r.name}</figcaption>
-            </figure>
-          ))}
+          {(() => {
+            const byId = new Map((allReviews || []).map((r) => [r.id, r]));
+            const picked = ['rev-1', 'rev-5', 'rev-8'].map((id) => byId.get(id)).filter(Boolean);
+            const list = picked.length === 3 ? picked : (allReviews || []).slice(0, 3);
+            if (!list.length) return Array.from({ length: 3 }).map((_, i) => <div key={i} className="skeleton h-44 w-full" />);
+            return list.map((r) => {
+              const tripName = (trips || []).find((x) => x.id === r.trip_id)?.name || '';
+              return (
+                <figure key={r.id} className="reveal card p-6">
+                  <div className="text-sun-500">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</div>
+                  <blockquote className="mt-3 text-[15px] leading-relaxed text-slate-700">“{r.text}”</blockquote>
+                  <figcaption className="mt-4 text-sm font-semibold text-slate-900">{r.user_name}{tripName ? ` — ${tripName}` : ''}</figcaption>
+                </figure>
+              );
+            });
+          })()}
         </div>
         <div className="mt-10 text-center">
           <Link to="/planner" className="btn-primary">Build my custom trip →</Link>
