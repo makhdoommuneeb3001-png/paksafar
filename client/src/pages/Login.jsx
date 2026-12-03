@@ -8,7 +8,7 @@ import { useApp } from '../context/AppContext';
 // one clean brand mark.
 export function AuthShell({ children, title, subtitle }) {
   return (
-    <div className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden overflow-x-clip bg-brand-950 px-4 py-10 text-white">
+    <div className="relative flex min-h-[calc(100vh-68px)] items-center justify-center overflow-hidden overflow-x-clip bg-brand-950 px-4 py-10 text-white">
       <div className="anim-sky absolute inset-0 bg-gradient-to-br from-brand-950 via-brand-900 to-brand-700" />
       <div className="anim-sun pointer-events-none absolute right-[10%] top-[10%] hidden h-20 w-20 rounded-full bg-sun-400 shadow-[0_0_80px_30px_rgba(224,168,46,0.28)] sm:block" />
       <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full opacity-[0.16]" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
@@ -17,7 +17,6 @@ export function AuthShell({ children, title, subtitle }) {
       </svg>
       <div className="relative w-full max-w-md">
         <div className="card card-layered anim-fade-up overflow-hidden p-6 text-slate-800 shadow-lift sm:p-8">
-          <div className="sun-strip-thin -mx-6 -mt-6 sm:-mx-8 sm:-mt-8" />
           <div className="pt-6 text-center">
             <span className="inline-grid h-14 w-14 place-items-center rounded-3xl bg-gradient-to-br from-sun-300 to-sun-400 text-3xl shadow-soft">⛰️</span>
             <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-brand-900">{title}</h1>
@@ -98,10 +97,6 @@ export default function Login() {
         <p className="text-center text-sm text-slate-600">
           New to PakSafar? <Link to="/signup" className="font-bold text-brand-700 hover:underline">Create an account</Link>
         </p>
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs leading-relaxed text-slate-500">
-          Demo admin: <span className="font-semibold text-slate-600">admin@paksafar.pk / Admin123!</span> (change after first login)
-          <span className="mt-1 block">Protected by JWT encryption • Your data stays yours.</span>
-        </div>
       </form>
     </AuthShell>
   );

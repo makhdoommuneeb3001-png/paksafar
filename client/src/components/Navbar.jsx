@@ -16,7 +16,7 @@ export default function Navbar() {
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-sun-300 to-sun-400 text-xl shadow-soft transition hover:scale-105">⛰️</span>
           <span className="leading-tight">
             <span className="block font-display text-lg font-bold tracking-tight text-white">PakSafar</span>
-            <span className="hidden text-[11px] font-medium text-white/60 xs:block">{t('tagline')}</span>
+            <span className="hidden text-[11px] font-medium text-white/60 min-[430px]:block">{t('tagline')}</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex">
@@ -26,7 +26,7 @@ export default function Navbar() {
           <NavLink to="/about" className={linkCls}>{t('about')}</NavLink>
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} className="rounded-full border border-white/30 px-3 py-1.5 text-xs font-bold text-white transition hover:border-sun-400 hover:text-sun-400" title="Switch language / زبان بدلیں">
+          <button onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} className="hidden rounded-full border border-white/30 px-3 py-1.5 text-xs font-bold text-white transition hover:border-sun-400 hover:text-sun-400 min-[360px]:block" title="Switch language / زبان بدلیں">
             {lang === 'en' ? 'اردو' : 'English'}
           </button>
           {user ? (

@@ -12,27 +12,8 @@ import { imgProps, pkr } from '../lib/format';
 gsap.registerPlugin(ScrollTrigger);
 
 function CountUp({ to, suffix = '' }) {
-  const ref = useRef(null);
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const obs = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
-        const start = performance.now();
-        const tick = (now) => {
-          const p = Math.min(1, (now - start) / 1400);
-          setVal(Math.round(to * (1 - Math.pow(1 - p, 3))));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-        obs.disconnect();
-      }
-    }, { threshold: 0.4 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [to]);
-  return <span ref={ref}>{val.toLocaleString('en-PK')}{suffix}</span>;
+  // First paint must show the final value — no counting up from 0 on load.
+  return <span>{to.toLocaleString('en-PK')}{suffix}</span>;
 }
 
 export default function Home() {

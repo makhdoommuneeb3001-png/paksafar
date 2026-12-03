@@ -1,10 +1,15 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 
 export default function Footer() {
   const { t } = useApp();
+  const { pathname } = useLocation();
+  // Auth pages sit on a full navy shell — the footer's top margin would
+  // open a light band between two navy regions. Keep the margin everywhere
+  // else (breathing room on light pages) and drop it on /login + /signup.
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
   return (
-    <footer className="mt-16 bg-brand-950 text-brand-100">
+    <footer className={`${isAuthPage ? '' : 'mt-16 '}bg-brand-950 text-brand-100`}>
       <div className="sun-strip" />
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 sm:gap-10 sm:px-6 lg:grid-cols-4">
         <div className="col-span-2 lg:col-span-1">
