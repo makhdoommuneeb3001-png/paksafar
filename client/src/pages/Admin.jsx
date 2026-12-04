@@ -13,6 +13,7 @@ const FIELDS = {
     { k: 'days', label: 'Days', type: 'number' }, { k: 'price', label: 'Price (PKR)', type: 'number' },
     { k: 'previous_price', label: 'Previous price (PKR, for price-drop badge)', type: 'number' },
     { k: 'best_season', label: 'Best season', type: 'text' },
+    { k: 'description', label: 'Description', type: 'textarea' },
     { k: 'seats_left', label: 'Seats left (live)', type: 'number' },
     { k: 'road_status', label: 'Road / season status', type: 'text' },
     { k: 'pickup', label: 'Pickup point', type: 'text' },

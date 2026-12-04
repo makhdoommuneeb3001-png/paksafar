@@ -143,6 +143,14 @@ export default function TripDetail() {
           </div>
           {trip.free_cancellation && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-800">✓ {t('freeCancellation')} — full refund up to 24 hours before departure</p>}
 
+          {/* description */}
+          {trip.description && (
+            <section className="mt-8">
+              <h2 className="font-display text-xl font-bold text-slate-900 sm:text-2xl">{t('aboutTrip')}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-slate-700">{trip.description}</p>
+            </section>
+          )}
+
           {/* highlights */}
           {trip.highlights?.length > 0 && (
             <section className="mt-8">
