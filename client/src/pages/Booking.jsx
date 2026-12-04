@@ -40,7 +40,7 @@ export default function Booking() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, toast } = useApp();
+  const { user, authReady, toast } = useApp();
   const [trip, setTrip] = useState(null);
   const [guides, setGuides] = useState([]);
   const [payCfg, setPayCfg] = useState(null);
@@ -65,6 +65,23 @@ export default function Booking() {
     apiClient.guides().then((d) => setGuides(d.guides)).catch(() => {});
     apiClient.paymentsConfig().then(setPayCfg).catch(() => {});
   }, [id]);
+
+  // Booking requires an account — send logged-out visitors to log in, then
+  // bring them straight back here (with the date/travellers they picked).
+  useEffect(() => {
+    if (!authReady) return;
+    if (!user) navigate('/login', { state: { from: { pathname: location.pathname, state: location.state } }, replace: true });
+  }, [user, authReady, navigate, location.pathname]);
+
+  // Pre-fill traveller details from the signed-in account once it loads
+  // (on a direct open/refresh the account arrives after the first render).
+  useEffect(() => {
+    if (user) {
+      setName((v) => v || user.name || '');
+      setEmail((v) => v || user.email || '');
+      setPhone((v) => v || user.phone || '');
+    }
+  }, [user]);
 
   const guide = guides.find((g) => g.id === guideId);
   const calc = useMemo(() => {
@@ -139,6 +156,7 @@ export default function Booking() {
 
   if (!trip && !err) return <div className="mx-auto max-w-3xl px-4 py-10"><div className="skeleton h-96 w-full" /></div>;
   if (err && !trip) return <div className="mx-auto max-w-3xl px-4 py-16 text-center"><p className="font-display text-xl font-bold">{err}</p><Link to="/trips" className="btn-primary mt-5">Browse trips</Link></div>;
+  if (!authReady || !user) return <div className="mx-auto max-w-3xl px-4 py-10"><div className="skeleton h-96 w-full" /></div>;
 
   if (done) {
     return (
@@ -222,7 +240,7 @@ export default function Booking() {
               <div><label className="label">Phone</label><input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" placeholder="03XX-XXXXXXX" /></div>
               <div className="sm:col-span-2"><label className="label">Email</label><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="you@example.com" /></div>
             </div>
-            {!user && <p className="mt-3 text-sm text-slate-500"><Link to="/login" className="font-bold text-brand-700 hover:underline">Log in</Link> to track this booking in your dashboard — or continue as a guest.</p>}
+            <p className="mt-3 text-sm text-slate-500">Booking as <b className="font-semibold text-slate-700">{user.name}</b> ({user.email}) — this booking will appear in your dashboard.</p>
           </section>
 
           {/* STEP 3 — PAYMENT */}

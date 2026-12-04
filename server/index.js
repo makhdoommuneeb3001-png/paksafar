@@ -7,7 +7,7 @@ const express = require('express');
 const cors = require('cors');
 const { db } = require('./src/lib/store');
 const { broadcast, notifyUser } = require('./src/lib/realtime');
-const { signToken, hashPassword, checkPassword, authRequired, optionalAuth, adminRequired } = require('./src/lib/auth');
+const { signToken, hashPassword, checkPassword, authRequired, adminRequired } = require('./src/lib/auth');
 
 const app = express();
 
@@ -466,7 +466,7 @@ app.put('/api/me/profile', authRequired, async (req, res) => {
   } catch (e) { fail(res, 500, e.message); }
 });
 
-// ---------- bookings (optionalAuth: logged-in users get the booking linked to their account) ----------
+// ---------- bookings (login required: every booking belongs to the signed-in user — no guest checkout) ----------
 // Per-person split payments (Sir's rule, STRICT): the client may send a
 // `payments` array — one entry per traveller share being paid now:
 // [{ traveller_index, amount, method, transaction_id }]. Every entry is
@@ -477,7 +477,7 @@ app.put('/api/me/profile', authRequired, async (req, res) => {
 // balance visible). A legacy payment_method/transaction_id sent WITHOUT a
 // payments array is NOT treated as a payment — it used to imply full payment,
 // which is exactly the overpayment hole Sir found.
-app.post('/api/bookings', optionalAuth, async (req, res) => {
+app.post('/api/bookings', authRequired, async (req, res) => {
   try {
     const { trip_id, travel_date, travellers, guide_id, payment_method, transaction_id, name, email, phone, promo_code, payments } = req.body || {};
     if (!trip_id) return fail(res, 400, 'Trip is required.');
@@ -528,7 +528,7 @@ app.post('/api/bookings', optionalAuth, async (req, res) => {
     const createdSummary = paymentSummary(draft, staged);
     const booking = await db.bookings.create({
       id: db.uid('bk'), booking_code: bookingCode(),
-      user_id: req.user ? req.user.id : null, trip_id: trip.id, trip_name: trip.name,
+      user_id: req.user.id, trip_id: trip.id, trip_name: trip.name,
       trip_image: (trip.images || [])[0] || '', travel_date, travellers: n, guide_id: guide_id || '',
       amount, discount, payment_method: staged[0] ? staged[0].method : (payment_method || ''), transaction_id: staged[0] ? staged[0].transaction_id : (transaction_id || ''),
       status: deriveBookingStatus(draft, createdSummary),

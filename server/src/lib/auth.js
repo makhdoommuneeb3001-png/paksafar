@@ -21,14 +21,6 @@ function authRequired(req, res, next) {
   try { req.user = verifyToken(token); next(); }
   catch { return res.status(401).json({ error: 'Session expired — please log in again.' }); }
 }
-// Parses the token when present, never blocks when absent (guest checkout).
-// Without this, bookings made while logged in were not linked to the user.
-function optionalAuth(req, res, next) {
-  const h = req.headers.authorization || '';
-  const token = h.startsWith('Bearer ') ? h.slice(7) : null;
-  if (token) { try { req.user = verifyToken(token); } catch { /* ignore bad token for guests */ } }
-  next();
-}
 function adminRequired(req, res, next) {
   authRequired(req, res, () => {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin only.' });
@@ -36,4 +28,4 @@ function adminRequired(req, res, next) {
   });
 }
 
-module.exports = { signToken, verifyToken, hashPassword, checkPassword, authRequired, optionalAuth, adminRequired };
+module.exports = { signToken, verifyToken, hashPassword, checkPassword, authRequired, adminRequired };

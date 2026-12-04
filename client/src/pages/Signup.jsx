@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { AuthShell, SuccessCheck } from './Login';
 
 export default function Signup() {
   const { signup, toast } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Where to return after signup — forwarded from /login when a page that
+  // requires an account (e.g. /book/:id) sent the user here.
+  const from = location.state?.from;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -30,7 +34,7 @@ export default function Signup() {
       await signup({ name: name.trim(), email: email.trim().toLowerCase(), password, phone });
       setDone(true);
       toast(`Welcome to PakSafar, ${name.trim().split(' ')[0]}!`);
-      setTimeout(() => navigate('/dashboard'), 900);
+      setTimeout(() => { if (from?.pathname) navigate(from.pathname, { state: from.state, replace: true }); else navigate('/dashboard'); }, 900);
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Signup failed. Please try again.');
       setBusy(false);
@@ -39,7 +43,7 @@ export default function Signup() {
 
   if (done) {
     return (
-      <AuthShell title="Account created!" subtitle="Welcome to PakSafar — taking you to your dashboard…">
+      <AuthShell title="Account created!" subtitle={from?.pathname ? 'Welcome to PakSafar — taking you back to your booking…' : 'Welcome to PakSafar — taking you to your dashboard…'}>
         <SuccessCheck />
         <p className="mt-4 text-center font-display font-bold text-brand-800">Your account is ready ✓</p>
       </AuthShell>
@@ -47,7 +51,7 @@ export default function Signup() {
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Join PakSafar — save trips, get price-drop alerts and book in PKR.">
+    <AuthShell title="Create your account" subtitle={from?.pathname?.startsWith('/book/') ? 'Create your account to book this trip — it takes a minute.' : 'Join PakSafar — save trips, get price-drop alerts and book in PKR.'}>
       <form onSubmit={submit} noValidate className="space-y-4">
         {err && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
         <div>
@@ -83,7 +87,7 @@ export default function Signup() {
           {busy ? <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'Create account →'}
         </button>
         <p className="text-center text-sm text-slate-600">
-          Already have an account? <Link to="/login" className="font-bold text-brand-700 hover:underline">Log in</Link>
+          Already have an account? <Link to="/login" state={location.state} className="font-bold text-brand-700 hover:underline">Log in</Link>
         </p>
       </form>
     </AuthShell>

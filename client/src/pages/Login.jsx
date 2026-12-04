@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 // Shared animated auth shell — v3 "Alpine Slate & Warm Ochre": a calm
 // deep-navy night sky, one soft ochre sun, a single subtle mountain
@@ -42,10 +42,18 @@ export function SuccessCheck() {
 export default function Login() {
   const { login, toast, user, authReady } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Where to return after login — set by pages that require an account
+  // (e.g. /book/:id sends { from: { pathname, state } } so the picked
+  // date/travellers survive the login). Falls back to dashboard/admin.
+  const from = location.state?.from;
+  const goNext = (u) => {
+    if (from?.pathname) navigate(from.pathname, { state: from.state, replace: true });
+    else navigate(u.role === 'admin' ? '/admin' : '/dashboard');
+  };
   // Already logged in (e.g. bounced here by a page refresh while the session
-  // was still loading) — go straight to the dashboard instead of showing
-  // the login form again.
-  useEffect(() => { if (authReady && user) navigate(user.role === 'admin' ? '/admin' : '/dashboard'); }, [user, authReady, navigate]);
+  // was still loading) — go straight on instead of showing the login form again.
+  useEffect(() => { if (authReady && user) goNext(user); }, [user, authReady, navigate, from]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -63,7 +71,7 @@ export default function Login() {
       const u = await login(email.trim().toLowerCase(), password);
       setDone(true);
       toast(`Welcome back, ${u.name.split(' ')[0]}!`);
-      setTimeout(() => navigate(u.role === 'admin' ? '/admin' : '/dashboard'), 900);
+      setTimeout(() => goNext(u), 900);
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Login failed. Please try again.');
       setBusy(false);
@@ -72,7 +80,7 @@ export default function Login() {
 
   if (done) {
     return (
-      <AuthShell title="Welcome back!" subtitle="You are logged in — taking you to your dashboard…">
+      <AuthShell title="Welcome back!" subtitle={from?.pathname ? 'You are logged in — taking you back to your booking…' : 'You are logged in — taking you to your dashboard…'}>
         <SuccessCheck />
         <p className="mt-4 text-center font-display font-bold text-brand-800">Logged in successfully ✓</p>
       </AuthShell>
@@ -80,7 +88,7 @@ export default function Login() {
   }
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to manage your trips, bookings and price alerts.">
+    <AuthShell title="Welcome back" subtitle={from?.pathname?.startsWith('/book/') ? 'Log in or create an account to book this trip.' : 'Log in to manage your trips, bookings and price alerts.'}>
       <form onSubmit={submit} noValidate className="space-y-4">
         {err && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
         <div>
@@ -99,7 +107,7 @@ export default function Login() {
         </button>
         <button type="button" className="btn-soft w-full !py-3" onClick={() => toast('Google login is coming soon — please use email for now.')}>Continue with Google</button>
         <p className="text-center text-sm text-slate-600">
-          New to PakSafar? <Link to="/signup" className="font-bold text-brand-700 hover:underline">Create an account</Link>
+          New to PakSafar? <Link to="/signup" state={location.state} className="font-bold text-brand-700 hover:underline">Create an account</Link>
         </p>
       </form>
     </AuthShell>

@@ -85,12 +85,25 @@ async function req(method, path, body, token) {
   check('admin login works', r.status === 200 && r.body.user.role === 'admin');
   const adminToken = r.body.token;
 
-  // 4. travellers cap — 31 must be rejected, 30 must be accepted
+  // 4. booking requires login — no guest checkout
+  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 2, payment_method: 'jazzcash', name: 'Guest', email, phone: '0300' });
+  check('booking without login rejected (401)', r.status === 401, `status ${r.status}`);
+  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 2, payment_method: 'jazzcash', name: 'Guest', email, phone: '0300' }, 'bad-token');
+  check('booking with bad token rejected (401)', r.status === 401, `status ${r.status}`);
+
+  // 4b. travellers cap — 31 must be rejected, 30 must be accepted
   const hunzaBefore = (await req('GET', '/api/trips/trip-hunza')).body.trip;
-  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 31, payment_method: 'jazzcash', name: 'T', email, phone: '0300' });
+  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 31, payment_method: 'jazzcash', name: 'T', email, phone: '0300' }, userToken);
   check('31 travellers rejected (cap is 30)', r.status === 400, `status ${r.status}`);
-  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 30, payment_method: 'jazzcash', name: 'T', email, phone: '0300' });
-  check('30 travellers rejected only by seats (not by cap)', r.status === 400 && /seat/i.test(r.body.error || ''), `status ${r.status} ${JSON.stringify(r.body).slice(0, 100)}`);
+  r = await req('POST', '/api/bookings', { trip_id: 'trip-hunza', travel_date: '2026-12-25', travellers: 30, payment_method: 'jazzcash', name: 'T', email, phone: '0300' }, userToken);
+  if (r.status === 200 && r.body.booking) {
+    // 30 accepted — the cap allows exactly 30. Cancel it to free the seats
+    // for the rest of the suite (in memory mode Hunza starts with 30 seats).
+    check('30 travellers accepted (cap is 30, not less)', true);
+    await req('POST', `/api/bookings/${r.body.booking.id}/cancel`, {}, userToken);
+  } else {
+    check('30 travellers rejected only by seats (not by cap)', r.status === 400 && /seat/i.test(r.body.error || ''), `status ${r.status} ${JSON.stringify(r.body).slice(0, 100)}`);
+  }
 
   // 5. realtime seats via Supabase Broadcast — listen, then book 2 seats
   const seatsListener = listenFor('seats:update');
