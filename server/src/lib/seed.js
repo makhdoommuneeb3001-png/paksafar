@@ -2,35 +2,15 @@
 // run AND as the built-in store when no Supabase keys are configured.
 // Prices are PKR per person. No lorem ipsum, no fake trips.
 
-const U = (id) => `https://images.unsplash.com/${id}?q=80&w=1200&auto=format&fit=crop`;
-
-const IMAGES = {
-  mountains: U('photo-1506905925346-21bda4d32df4'),
-  range: U('photo-1464822759023-fed622ff2c3b'),
-  lake: U('photo-1501785888041-af3ef285b470'),
-  misty: U('photo-1470071459604-3b5ec3a7fe05'),
-  forest: U('photo-1441974231531-c6227db76b6e'),
-  beach: U('photo-1507525428034-b723cf961d3e'),
-  beach2: U('photo-1537996194471-e657df975ab4'),
-  canoe: U('photo-1476514525535-07fb3b4ae5f1'),
-  hiker: U('photo-1526772662000-3f88f10405ff'),
-  night: U('photo-1519681393784-d120267933ba'),
-  road: U('photo-1469854529666-11c2b3e3c39e'),
-  sunset: U('photo-1508739773434-c26b3d09e071'),
-  river: U('photo-1504893524553-b855bce32c67'),
-  desert: U('photo-1512100356356-de1b84283e18'),
-  travel: U('photo-1488646953014-85cb44e25828'),
-  valley: U('photo-1503220317375-aaad61436b1b'),
-};
 
 const LOCATIONS = [
-  { id: 'loc-gb', name: 'Gilgit-Baltistan', province: 'Gilgit-Baltistan', description: 'Home of the Karakoram, Hunza, Skardu and the world\'s highest peaks. Turquoise lakes, apricot orchards and ancient forts.', image: IMAGES.mountains, lat: 35.9, lng: 74.9, best_season: 'Apr – Oct', tags: ['Mountains', 'Lakes', 'Culture'] },
-  { id: 'loc-kpk', name: 'Khyber Pakhtunkhwa', province: 'Khyber Pakhtunkhwa', description: 'Green valleys, alpine lakes and waterfalls — Naran, Kaghan, Swat and Chitral, the Switzerland of Pakistan.', image: IMAGES.lake, lat: 34.9, lng: 72.6, best_season: 'Mar – Oct', tags: ['Valleys', 'Lakes', 'Rivers'] },
-  { id: 'loc-punjab', name: 'Punjab', province: 'Punjab', description: 'Mughal heritage, food streets and hill stations — Lahore\'s Badshahi Mosque, Murree and the Galiyat hills.', image: IMAGES.forest, lat: 31.5, lng: 74.3, best_season: 'Nov – Mar', tags: ['History', 'Food', 'Hills'] },
-  { id: 'loc-sindh', name: 'Sindh', province: 'Sindh', description: 'The Indus valley — Mohenjo-daro, the beaches of Karachi and the shrines and deserts of interior Sindh.', image: IMAGES.beach, lat: 25.0, lng: 68.0, best_season: 'Nov – Feb', tags: ['Beach', 'History', 'City'] },
-  { id: 'loc-balochistan', name: 'Balochistan', province: 'Balochistan', description: 'Wild coastline, juniper forests and the Hingol National Park — Gwadar, Makran Coast and Ziarat.', image: IMAGES.desert, lat: 29.5, lng: 66.5, best_season: 'Nov – Mar', tags: ['Beach', 'Desert', 'Nature'] },
-  { id: 'loc-ajk', name: 'Azad Jammu & Kashmir', province: 'Azad Jammu & Kashmir', description: 'Rivers, waterfalls and pine forests — Neelum Valley, the pearl of Kashmir.', image: IMAGES.river, lat: 34.2, lng: 73.9, best_season: 'Apr – Oct', tags: ['Rivers', 'Waterfalls', 'Forests'] },
-  { id: 'loc-ict', name: 'Islamabad', province: 'Islamabad Capital Territory', description: 'The green capital — Faisal Mosque, Margalla Hills trails, Daman-e-Koh and the city\'s parks and food scene.', image: IMAGES.misty, lat: 33.7, lng: 73.05, best_season: 'All year', tags: ['Hiking', 'City', 'Mosque'] },
+  { id: 'loc-gb', name: 'Gilgit-Baltistan', province: 'Gilgit-Baltistan', description: 'Home of the Karakoram, Hunza, Skardu and the world\'s highest peaks. Turquoise lakes, apricot orchards and ancient forts.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Attabad_Lake%2C_Hunza_Pakistan.jpg/1280px-Attabad_Lake%2C_Hunza_Pakistan.jpg', lat: 35.9, lng: 74.9, best_season: 'Apr – Oct', tags: ['Mountains', 'Lakes', 'Culture'] },
+  { id: 'loc-kpk', name: 'Khyber Pakhtunkhwa', province: 'Khyber Pakhtunkhwa', description: 'Green valleys, alpine lakes and waterfalls — Naran, Kaghan, Swat and Chitral, the Switzerland of Pakistan.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Saif_ul_Malook_Pakistan.jpg/1280px-Saif_ul_Malook_Pakistan.jpg', lat: 34.9, lng: 72.6, best_season: 'Mar – Oct', tags: ['Valleys', 'Lakes', 'Rivers'] },
+  { id: 'loc-punjab', name: 'Punjab', province: 'Punjab', description: 'Mughal heritage, food streets and hill stations — Lahore\'s Badshahi Mosque, Murree and the Galiyat hills.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Badshahi_Mosque%2C_Lahore_I.jpg/1280px-Badshahi_Mosque%2C_Lahore_I.jpg', lat: 31.5, lng: 74.3, best_season: 'Nov – Mar', tags: ['History', 'Food', 'Hills'] },
+  { id: 'loc-sindh', name: 'Sindh', province: 'Sindh', description: 'The Indus valley — Mohenjo-daro, the beaches of Karachi and the shrines and deserts of interior Sindh.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Mohenjo-daro.jpg/1280px-Mohenjo-daro.jpg', lat: 25.0, lng: 68.0, best_season: 'Nov – Feb', tags: ['Beach', 'History', 'City'] },
+  { id: 'loc-balochistan', name: 'Balochistan', province: 'Balochistan', description: 'Wild coastline, juniper forests and the Hingol National Park — Gwadar, Makran Coast and Ziarat.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Kund_Malir_Beach%2C_Balochistan.jpg/1280px-Kund_Malir_Beach%2C_Balochistan.jpg', lat: 29.5, lng: 66.5, best_season: 'Nov – Mar', tags: ['Beach', 'Desert', 'Nature'] },
+  { id: 'loc-ajk', name: 'Azad Jammu & Kashmir', province: 'Azad Jammu & Kashmir', description: 'Rivers, waterfalls and pine forests — Neelum Valley, the pearl of Kashmir.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Arang_Kel_in_May_2017.jpg/1280px-Arang_Kel_in_May_2017.jpg', lat: 34.2, lng: 73.9, best_season: 'Apr – Oct', tags: ['Rivers', 'Waterfalls', 'Forests'] },
+  { id: 'loc-ict', name: 'Islamabad', province: 'Islamabad Capital Territory', description: 'The green capital — Faisal Mosque, Margalla Hills trails, Daman-e-Koh and the city\'s parks and food scene.', image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Faisal_Mosque%2C_Islamabad_III.jpg/1280px-Faisal_Mosque%2C_Islamabad_III.jpg', lat: 33.7, lng: 73.05, best_season: 'All year', tags: ['Hiking', 'City', 'Mosque'] },
 ];
 
 const TRIPS = [
@@ -38,7 +18,8 @@ const TRIPS = [
     id: 'trip-hunza', slug: 'hunza-valley', name: 'Hunza Valley', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
     days: 5, price: 45000, previous_price: 52000, rating: 4.8, reviews_count: 4, best_season: 'Apr – Oct',
     interests: ['Mountains', 'Lakes', 'Culture'],
-    images: [IMAGES.mountains, IMAGES.range, IMAGES.lake, IMAGES.night],
+    description: 'Hunza Valley sits in the heart of the Karakoram, where snow-capped peaks rise above apricot orchards and the turquoise waters of Attabad Lake. Over five days you\'ll cruise the lake by boat, stand at Khunjerab Pass (4,693m) on the Pakistan-China border, explore the centuries-old Baltit and Altit Forts, and watch the sunset from Eagle\'s Nest.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Attabad_Lake%2C_Hunza_Pakistan.jpg/1280px-Attabad_Lake%2C_Hunza_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Passu_Cones%2C_Pakistan.jpg/1280px-Passu_Cones%2C_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Baltit_Fort%2C_Karimabad%2C_Hunza%2C_Gilgit_Baltistan.jpg/1280px-Baltit_Fort%2C_Karimabad%2C_Hunza%2C_Gilgit_Baltistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Khunjerab_Pass_Karakorum.jpg/1280px-Khunjerab_Pass_Karakorum.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Chilas', activities: ['Early departure from Islamabad on the Karakoram Highway', 'Stop at Babusar Top viewpoint (season permitting)', 'Overnight stay in Chilas with dinner'] },
       { day: 2, title: 'Chilas to Karimabad', activities: ['Drive along the Hunza River to Karimabad', 'Visit Baltit Fort — 700 years of Hunza history', 'Sunset at Eagle\'s Nest viewpoint'] },
@@ -66,7 +47,8 @@ const TRIPS = [
     id: 'trip-skardu', slug: 'skardu-deosai', name: 'Skardu & Deosai', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
     days: 6, price: 58000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'Jun – Sep',
     interests: ['Lakes', 'Desert', 'Meadows'],
-    images: [IMAGES.lake, IMAGES.night, IMAGES.mountains, IMAGES.river],
+    description: 'Skardu & Deosai is six days across Gilgit-Baltistan\'s greatest landscapes, from lakes and forts to the roof of the world. You\'ll boat on Shangrila and Upper Kachura lakes, spend a full day on the Deosai Plains at 4,114m, explore Shigar and Khaplu Forts, and stand in the Cold Desert of Katpana.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Shangrila_Lake_Skardu_Pakistan1.JPG/1280px-Shangrila_Lake_Skardu_Pakistan1.JPG', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/The_Land_of_Giants%2C_Deosai.jpg/1280px-The_Land_of_Giants%2C_Deosai.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Skardu_Katpana_Desert.jpg/1280px-Skardu_Katpana_Desert.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Khaplu_Fort_view.jpg/1280px-Khaplu_Fort_view.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Skardu (flight or road)', activities: ['Flight to Skardu (weather permitting) or scenic KKH drive', 'Check-in and rest, evening at Skardu bazaar'] },
       { day: 2, title: 'Shangrila & Upper Kachura', activities: ['Shangrila Resort — the famous "Heaven on Earth" lake', 'Upper Kachura Lake boating', 'Sunset at the Skardu viewpoint'] },
@@ -94,7 +76,8 @@ const TRIPS = [
     id: 'trip-fairy-meadows', slug: 'fairy-meadows-nanga-parbat', name: 'Fairy Meadows & Nanga Parbat', location_id: 'loc-gb', province: 'Gilgit-Baltistan',
     days: 4, price: 38000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'May – Sep',
     interests: ['Mountains', 'Hiking', 'Camping'],
-    images: [IMAGES.range, IMAGES.night, IMAGES.hiker, IMAGES.mountains],
+    description: 'Fairy Meadows sits in a pine forest beneath Nanga Parbat, the 8,126m Killer Mountain, and is reached by jeep and a scenic 2–3 hour hike. Over four days you\'ll walk to Beyal Camp at the mountain\'s base, watch the sunrise over the peak, and spend the evenings around a bonfire under the stars.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Fairy_Meadows_%28Nanga_Parbat_in_background%29.jpg/1280px-Fairy_Meadows_%28Nanga_Parbat_in_background%29.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Nanga_Parbat_%28Fairy_Meadows%29.jpg/1280px-Nanga_Parbat_%28Fairy_Meadows%29.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Beyal_Camp%2C_Nanga_Parbat.JPG/1280px-Beyal_Camp%2C_Nanga_Parbat.JPG', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Sunset_at_Nanga_Parbat_-_Gilgit.png/1280px-Sunset_at_Nanga_Parbat_-_Gilgit.png'],
     itinerary: [
       { day: 1, title: 'Islamabad to Raikot Bridge', activities: ['Drive the Karakoram Highway to Raikot Bridge', 'Jeep ride up the mountain track to Tattu village', 'Overnight in a wooden cottage'] },
       { day: 2, title: 'Hike to Fairy Meadows', activities: ['Scenic 2–3 hour hike through pine forest to Fairy Meadows', 'First view of Nanga Parbat (8,126m) — the Killer Mountain', 'Bonfire dinner under the stars'] },
@@ -117,7 +100,8 @@ const TRIPS = [
     id: 'trip-naran', slug: 'naran-kaghan-valley', name: 'Naran & Kaghan Valley', location_id: 'loc-kpk', province: 'Khyber Pakhtunkhwa',
     days: 3, price: 25000, previous_price: 29000, rating: 4.8, reviews_count: 4, best_season: 'May – Sep',
     interests: ['Lakes', 'Mountains', 'Rivers'],
-    images: [IMAGES.lake, IMAGES.river, IMAGES.valley, IMAGES.misty],
+    description: 'Naran & Kaghan Valley follows the Kunhar River up to the legendary Lake Saif-ul-Malook, the lake of the famous fairy-tale. Over three days you\'ll ride a jeep to the lake, take in Lulusar Lake and Babusar Top, and finish with fresh trout lunch by the riverbank.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Saif_ul_Malook_Pakistan.jpg/1280px-Saif_ul_Malook_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Lulusar_Lake_01.jpg/1280px-Lulusar_Lake_01.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Babusar_Top-1.jpg/1280px-Babusar_Top-1.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Bridges_over_Kunhar_River_%28Naran_Valley%29_Richtone%28HDR%29.jpg/1280px-Bridges_over_Kunhar_River_%28Naran_Valley%29_Richtone%28HDR%29.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Naran', activities: ['Drive via Balakot and Kaghan to Naran', 'Kunhar River viewpoints and waterfall stops', 'Evening walk on Naran bazaar'] },
       { day: 2, title: 'Lake Saif-ul-Malook', activities: ['Jeep ride to the legendary Lake Saif-ul-Malook', 'Boating and horse riding by the lake', 'Lulusar Lake and Babusar Top viewpoint (season permitting)'] },
@@ -139,7 +123,8 @@ const TRIPS = [
     id: 'trip-swat', slug: 'swat-valley', name: 'Swat Valley', location_id: 'loc-kpk', province: 'Khyber Pakhtunkhwa',
     days: 4, price: 30000, previous_price: null, rating: 4.8, reviews_count: 4, best_season: 'Mar – Oct',
     interests: ['Valleys', 'Rivers', 'Culture'],
-    images: [IMAGES.forest, IMAGES.river, IMAGES.misty, IMAGES.canoe],
+    description: 'Swat Valley, the Switzerland of Pakistan, is four days of green valleys, rivers and mountain resorts. You\'ll ride the Malam Jabba chairlift, drive to Kalam through Bahrain, walk the Ushu Forest to Matiltan waterfall, and take a jeep safari to Mahodand Lake.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Malam_Jabba_1.jpg/1280px-Malam_Jabba_1.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Mahodand_Lake%2C_Swat.JPG/1280px-Mahodand_Lake%2C_Swat.JPG', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Ushu_Forest%2C_Kalam%2C_Swat%2C_Pakistan.jpg/1280px-Ushu_Forest%2C_Kalam%2C_Swat%2C_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Beautiful_Swat_River_at_Kalam%2C_Swat_Valley%2C_KPK_03.jpg/1280px-Beautiful_Swat_River_at_Kalam%2C_Swat_Valley%2C_KPK_03.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Mingora', activities: ['Drive via Swat Motorway to Mingora', 'Fizagat Park on the Swat River', 'Evening in Mingora bazaar'] },
       { day: 2, title: 'Malam Jabba', activities: ['Malam Jabba ski resort and chairlift', 'Green slopes, zip-line and panoramic views', 'Return to Mingora for the night'] },
@@ -162,7 +147,8 @@ const TRIPS = [
     id: 'trip-murree', slug: 'murree-galiyat', name: 'Murree & Galiyat', location_id: 'loc-punjab', province: 'Punjab',
     days: 2, price: 15000, previous_price: null, rating: 4.5, reviews_count: 4, best_season: 'All year',
     interests: ['Hills', 'Family', 'Food'],
-    images: [IMAGES.misty, IMAGES.forest, IMAGES.road, IMAGES.sunset],
+    description: 'Murree & Galiyat is the classic weekend escape from Islamabad, with cool hill air, pine forests and easy walks. Over two days you\'ll stroll Mall Road, ride the Ayubia chairlift, walk the famous Pipeline Track, and watch the sunset from Kashmir Point.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/GPO_Mall_Road_Murree%2C_Pakistan.jpg/1280px-GPO_Mall_Road_Murree%2C_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Ayubia_Chairlift_in_KPK_Pakistan.jpg/1280px-Ayubia_Chairlift_in_KPK_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Kashmir_point_Murree.jpg/1280px-Kashmir_point_Murree.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Ayubia_National_Park_Pipeline_Track_02.jpg/1280px-Ayubia_National_Park_Pipeline_Track_02.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Murree', activities: ['Short drive to Murree via the Expressway', 'Mall Road walk, Kashmir Point and Pindi Point', 'Chairlift ride and evening tea with a view'] },
       { day: 2, title: 'Galiyat — Nathia Gali & Ayubia', activities: ['Nathia Gali — the "queen of the hills"', 'Ayubia chairlift and the famous Pipeline Track walk', 'Return to Islamabad by evening'] },
@@ -183,7 +169,8 @@ const TRIPS = [
     id: 'trip-lahore', slug: 'lahore-heritage-tour', name: 'Lahore Heritage Tour', location_id: 'loc-punjab', province: 'Punjab',
     days: 2, price: 12000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Mar',
     interests: ['History', 'Food', 'Culture'],
-    images: [IMAGES.travel, IMAGES.sunset, IMAGES.forest, IMAGES.valley],
+    description: 'Lahore Heritage Tour is two days in Pakistan\'s food and culture capital, among Mughal mosques, forts and bazaars. You\'ll stand in Badshahi Mosque and the Sheesh Mahal, walk the Walled City to Wazir Khan Mosque, eat on Fort Road Food Street, and watch the sunset flag ceremony at Wagah Border.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Badshahi_Mosque%2C_Lahore_I.jpg/1280px-Badshahi_Mosque%2C_Lahore_I.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Sheesh_Mahal%2C_Shahi_Qila%2C_Lahore_%281%29.jpg/1280px-Sheesh_Mahal%2C_Shahi_Qila%2C_Lahore_%281%29.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Masjid_Wazir_Khan_of_Lahore.jpg/1280px-Masjid_Wazir_Khan_of_Lahore.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Wagah_border_ceremony2.jpg/1280px-Wagah_border_ceremony2.jpg'],
     itinerary: [
       { day: 1, title: 'Old Lahore — Forts & Mosques', activities: ['Badshahi Mosque — one of the world\'s largest mosques', 'Lahore Fort and Sheesh Mahal (Palace of Mirrors)', 'Walled City walk — Delhi Gate, Wazir Khan Mosque', 'Food Street dinner at Fort Road'] },
       { day: 2, title: 'Gardens, Museums & Wagah', activities: ['Shalimar Gardens (UNESCO site)', 'Lahore Museum and the Mall', 'Wagah Border flag ceremony at sunset', 'Anarkali bazaar shopping'] },
@@ -204,7 +191,8 @@ const TRIPS = [
     id: 'trip-karachi', slug: 'karachi-clifton-beach', name: 'Karachi & Clifton Beach', location_id: 'loc-sindh', province: 'Sindh',
     days: 2, price: 14000, previous_price: 17000, rating: 4.5, reviews_count: 4, best_season: 'Nov – Feb',
     interests: ['Beach', 'City', 'Food'],
-    images: [IMAGES.beach, IMAGES.beach2, IMAGES.sunset, IMAGES.travel],
+    description: 'Karachi & Clifton Beach is two days in the city of lights, from sunset camel rides on Clifton Beach to dinner by the sea at Do Darya. You\'ll visit the Quaid-e-Azam Mausoleum and Mohatta Palace, wander Empress Market and Saddar, and end the evening at Port Grand with food and live music.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Clifton_Beach%2C_Karachi_-_Pakistan.jpg/1280px-Clifton_Beach%2C_Karachi_-_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Mazar-e-Quaid_Karachi.jpg/1280px-Mazar-e-Quaid_Karachi.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Mohatta_Palace_Karachi_Pakistan.jpg/1280px-Mohatta_Palace_Karachi_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Do_Darya_karachi.jpg/1280px-Do_Darya_karachi.jpg'],
     itinerary: [
       { day: 1, title: 'Karachi city & Clifton', activities: ['Quaid-e-Azam Mausoleum', 'Clifton Beach — camel rides and sunset', 'Do Darya food street dinner by the sea'] },
       { day: 2, title: 'Old city & markets', activities: ['Empress Market and Saddar', 'Mohatta Palace and Frere Hall', 'Port Grand evening — food and live music'] },
@@ -225,7 +213,8 @@ const TRIPS = [
     id: 'trip-mohenjo', slug: 'mohenjo-daro-sukkur', name: 'Mohenjo-daro & Sukkur', location_id: 'loc-sindh', province: 'Sindh',
     days: 3, price: 28000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Feb',
     interests: ['History', 'Culture', 'River'],
-    images: [IMAGES.desert, IMAGES.river, IMAGES.sunset, IMAGES.travel],
+    description: 'Mohenjo-daro & Sukkur is a journey into 4,500 years of history along the Indus, to one of the world\'s oldest cities and a UNESCO World Heritage Site. Over three days you\'ll walk the streets of the Great Bath and granary with an archaeology guide, cross the Sukkur Barrage, and visit Sadh Belo island temple by boat.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Mohenjo-daro.jpg/1280px-Mohenjo-daro.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Great_Bath%2C_Mohenjo-daro_20160806_JYN-02.jpg/1280px-Great_Bath%2C_Mohenjo-daro_20160806_JYN-02.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/An_afternoon_light_on_Moenjodaro_by_Usman_Ghani.jpg/1280px-An_afternoon_light_on_Moenjodaro_by_Usman_Ghani.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Moen_jo_daro_ruins.jpg/1280px-Moen_jo_daro_ruins.jpg'],
     itinerary: [
       { day: 1, title: 'Karachi to Sukkur', activities: ['Drive north along the Indus', 'Sukkur Barrage and the old Lansdowne Bridge', 'Evening on the Indus riverbank'] },
       { day: 2, title: 'Mohenjo-daro', activities: ['UNESCO World Heritage Site — the 4,500-year-old Indus city', 'Guided walk through the Great Bath, granary and streets', 'Larkana museum and local craft shops'] },
@@ -247,7 +236,8 @@ const TRIPS = [
     id: 'trip-gwadar', slug: 'gwadar-makran-coast', name: 'Gwadar & Makran Coast', location_id: 'loc-balochistan', province: 'Balochistan',
     days: 4, price: 35000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'Nov – Mar',
     interests: ['Beach', 'Desert', 'Nature'],
-    images: [IMAGES.beach2, IMAGES.desert, IMAGES.sunset, IMAGES.beach],
+    description: 'Gwadar & the Makran Coast is a drive along one of Pakistan\'s wildest roads, the Makran Coastal Highway, to golden beaches and strange rock formations. Over four days you\'ll stop at Kund Malir beach, explore Hingol National Park\'s Princess of Hope and mud volcanoes, and watch the sunset over Gwadar\'s port.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Kund_Malir_Beach%2C_Balochistan.jpg/1280px-Kund_Malir_Beach%2C_Balochistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Princes_of_Hope%2C_Hingol_National_Park%2C_Pakistan.jpg/1280px-Princes_of_Hope%2C_Hingol_National_Park%2C_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Makran_Coastal_Highway%2C_Balochistan.jpg/1280px-Makran_Coastal_Highway%2C_Balochistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Gwadar_Port_from_the_top.jpg/1280px-Gwadar_Port_from_the_top.jpg'],
     itinerary: [
       { day: 1, title: 'Karachi to Gwadar (coastal highway)', activities: ['Drive the stunning Makran Coastal Highway', 'Kund Malir beach stop — golden sand and cliffs', 'Arrive Gwadar, sunset at the port'] },
       { day: 2, title: 'Gwadar beaches', activities: ['Gwadar beach and the Hammerhead viewpoint', 'Boat trip to see dolphins (seasonal)', 'Local fish market and seafood dinner'] },
@@ -270,7 +260,8 @@ const TRIPS = [
     id: 'trip-quetta', slug: 'quetta-ziarat', name: 'Quetta & Ziarat', location_id: 'loc-balochistan', province: 'Balochistan',
     days: 3, price: 22000, previous_price: null, rating: 4.5, reviews_count: 4, best_season: 'Jun – Sep',
     interests: ['Mountains', 'Forests', 'Culture'],
-    images: [IMAGES.forest, IMAGES.misty, IMAGES.valley, IMAGES.sunset],
+    description: 'Quetta & Ziarat pairs Balochistan\'s mountain air with living history, from the world\'s second-largest juniper forest to the Quaid-e-Azam Residency. Over three days you\'ll walk among thousand-year-old juniper trees, relax by Hanna Lake, and browse Quetta\'s famous bazaar for dry fruit and carpets.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Juniper_Tree_Trunk_in_Ziarat_Juniper_Forest_-_South_Asia%27s_oldest_Juniper_Forest_in_Ziarat_District%2C_Balochista.jpg/1280px-Juniper_Tree_Trunk_in_Ziarat_Juniper_Forest_-_South_Asia%27s_oldest_Juniper_Forest_in_Ziarat_District%2C_Balochista.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Quaid-e-Azam_Residency_Ziarat_Quetta.jpg/1280px-Quaid-e-Azam_Residency_Ziarat_Quetta.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Hanna_Lake%2C_Quetta.jpg/1280px-Hanna_Lake%2C_Quetta.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Ziarat_Valley_Balochistan%2C_Pakistan.jpg/1280px-Ziarat_Valley_Balochistan%2C_Pakistan.jpg'],
     itinerary: [
       { day: 1, title: 'Karachi to Quetta', activities: ['Fly or drive to Quetta — the fruit garden of Pakistan', 'Hanna Lake and Urak Valley', 'Evening at the Quetta bazaar — dry fruit and carpets'] },
       { day: 2, title: 'Ziarat', activities: ['Ziarat — home of the world\'s second-largest juniper forest', 'Quaid-e-Azam Residency (historic)', 'Prospect Point and the valley views'] },
@@ -292,7 +283,8 @@ const TRIPS = [
     id: 'trip-neelum', slug: 'neelum-valley', name: 'Neelum Valley', location_id: 'loc-ajk', province: 'Azad Jammu & Kashmir',
     days: 4, price: 32000, previous_price: 38000, rating: 4.8, reviews_count: 4, best_season: 'Apr – Oct',
     interests: ['Rivers', 'Waterfalls', 'Forests'],
-    images: [IMAGES.river, IMAGES.forest, IMAGES.lake, IMAGES.misty],
+    description: 'Neelum Valley follows the brilliant blue-green Neelum River deep into Azad Jammu & Kashmir, past pine forests and riverside villages. Over four days you\'ll cross to Arang Kel, the "pearl" village, explore the ancient ruins of Sharda, and end at Taobat, the last village of the valley.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Arang_Kel_in_May_2017.jpg/1280px-Arang_Kel_in_May_2017.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Buddhist_University_-_Sharda%2C_Neelum_Valley_Pakistan.jpg/1280px-Buddhist_University_-_Sharda%2C_Neelum_Valley_Pakistan.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Keran_Neelum_AJK_1.JPG/1280px-Keran_Neelum_AJK_1.JPG', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Taobat%2Cneelum_valley.jpg/1280px-Taobat%2Cneelum_valley.jpg'],
     itinerary: [
       { day: 1, title: 'Islamabad to Keran', activities: ['Drive to Muzaffarabad, then up the Neelum River', 'Keran — riverside resort with views across the LoC', 'Evening by the Neelum River'] },
       { day: 2, title: 'Sharda & Kel', activities: ['Sharda — ancient university ruins by the river', 'Kel and the chairlift to Arang Kel — the "pearl" village', 'Overnight in Arang Kel meadows'] },
@@ -315,7 +307,8 @@ const TRIPS = [
     id: 'trip-islamabad', slug: 'islamabad-margalla-hills', name: 'Islamabad & Margalla Hills', location_id: 'loc-ict', province: 'Islamabad Capital Territory',
     days: 1, price: 6000, previous_price: null, rating: 4.7, reviews_count: 3, best_season: 'All year',
     interests: ['Hiking', 'City', 'Culture'],
-    images: [IMAGES.misty, IMAGES.forest, IMAGES.hiker, IMAGES.sunset],
+    description: 'Islamabad packs a full day of the capital\'s best into one easy trip, from the iconic Faisal Mosque to the viewpoints of the Margalla Hills. In a single day you\'ll hike Trail 3, take in the city from Daman-e-Koh, and wander the restored 500-year-old Saidpur Village.',
+    images: ['https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Faisal_Mosque%2C_Islamabad_III.jpg/1280px-Faisal_Mosque%2C_Islamabad_III.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Daman-e-Koh%2C_whole_city_of_Islamabad_can_be_seen_from_here.jpg/1280px-Daman-e-Koh%2C_whole_city_of_Islamabad_can_be_seen_from_here.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Trail_3_Margalla_Hills_Islamabad.jpg/1280px-Trail_3_Margalla_Hills_Islamabad.jpg', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Entrance_Saidpur_Village.jpg/1280px-Entrance_Saidpur_Village.jpg'],
     itinerary: [
       { day: 1, title: 'One perfect day in the capital', activities: ['Faisal Mosque — the iconic national mosque', 'Daman-e-Koh viewpoint over the city', 'Trail 3 hike in the Margalla Hills (moderate, 2 hours)', 'Lok Virsa Museum and Saidpur Village', 'Dinner at Monal (Margalla) or the food street'] },
     ],
@@ -334,12 +327,12 @@ const TRIPS = [
 ];
 
 const GUIDES = [
-  { id: 'guide-1', name: 'Ali Baig', photo: IMAGES.hiker, region: 'Gilgit-Baltistan', languages: ['Urdu', 'English', 'Burushaski'], rating: 4.9, rate_per_day: 6000, verified: true, bio: '10 years guiding in Hunza and Skardu. Knows every trail, fort and viewpoint in the north.' },
-  { id: 'guide-2', name: 'Shazia Khan', photo: IMAGES.travel, region: 'Khyber Pakhtunkhwa', languages: ['Urdu', 'English', 'Pashto'], rating: 4.8, rate_per_day: 5000, verified: true, bio: 'Swat and Naran specialist. Great with families and first-time travellers.' },
-  { id: 'guide-3', name: 'Bilal Ahmed', photo: IMAGES.road, region: 'Punjab', languages: ['Urdu', 'English', 'Punjabi'], rating: 4.7, rate_per_day: 4500, verified: true, bio: 'Lahore heritage walks and Murree hill trips. A storyteller who brings history alive.' },
-  { id: 'guide-4', name: 'Fatima Noor', photo: IMAGES.beach, region: 'Sindh', languages: ['Urdu', 'English', 'Sindhi'], rating: 4.8, rate_per_day: 5000, verified: true, bio: 'Karachi city tours and Mohenjo-daro archaeology trips.' },
-  { id: 'guide-5', name: 'Naseer Baloch', photo: IMAGES.desert, region: 'Balochistan', languages: ['Urdu', 'English', 'Balochi'], rating: 4.9, rate_per_day: 5500, verified: true, bio: 'Gwadar coast and Hingol National Park expert. 4x4 desert driving specialist.' },
-  { id: 'guide-6', name: 'Ayesha Mir', photo: IMAGES.river, region: 'Azad Jammu & Kashmir', languages: ['Urdu', 'English', 'Pahari'], rating: 4.9, rate_per_day: 5000, verified: true, bio: 'Neelum Valley guide. Knows Arang Kel and Taobat like her own backyard.' },
+  { id: 'guide-1', name: 'Ali Baig', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Attabad_Lake%2C_Hunza_Pakistan.jpg/1280px-Attabad_Lake%2C_Hunza_Pakistan.jpg', region: 'Gilgit-Baltistan', languages: ['Urdu', 'English', 'Burushaski'], rating: 4.9, rate_per_day: 6000, verified: true, bio: '10 years guiding in Hunza and Skardu. Knows every trail, fort and viewpoint in the north.' },
+  { id: 'guide-2', name: 'Shazia Khan', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Malam_Jabba_1.jpg/1280px-Malam_Jabba_1.jpg', region: 'Khyber Pakhtunkhwa', languages: ['Urdu', 'English', 'Pashto'], rating: 4.8, rate_per_day: 5000, verified: true, bio: 'Swat and Naran specialist. Great with families and first-time travellers.' },
+  { id: 'guide-3', name: 'Bilal Ahmed', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Badshahi_Mosque%2C_Lahore_I.jpg/1280px-Badshahi_Mosque%2C_Lahore_I.jpg', region: 'Punjab', languages: ['Urdu', 'English', 'Punjabi'], rating: 4.7, rate_per_day: 4500, verified: true, bio: 'Lahore heritage walks and Murree hill trips. A storyteller who brings history alive.' },
+  { id: 'guide-4', name: 'Fatima Noor', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Mohenjo-daro.jpg/1280px-Mohenjo-daro.jpg', region: 'Sindh', languages: ['Urdu', 'English', 'Sindhi'], rating: 4.8, rate_per_day: 5000, verified: true, bio: 'Karachi city tours and Mohenjo-daro archaeology trips.' },
+  { id: 'guide-5', name: 'Naseer Baloch', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Kund_Malir_Beach%2C_Balochistan.jpg/1280px-Kund_Malir_Beach%2C_Balochistan.jpg', region: 'Balochistan', languages: ['Urdu', 'English', 'Balochi'], rating: 4.9, rate_per_day: 5500, verified: true, bio: 'Gwadar coast and Hingol National Park expert. 4x4 desert driving specialist.' },
+  { id: 'guide-6', name: 'Ayesha Mir', photo: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Arang_Kel_in_May_2017.jpg/1280px-Arang_Kel_in_May_2017.jpg', region: 'Azad Jammu & Kashmir', languages: ['Urdu', 'English', 'Pahari'], rating: 4.9, rate_per_day: 5000, verified: true, bio: 'Neelum Valley guide. Knows Arang Kel and Taobat like her own backyard.' },
 ];
 
 const REVIEWS = [
@@ -393,4 +386,4 @@ const REVIEWS = [
   { id: 'rev-48', trip_id: 'trip-islamabad', user_name: 'Noreen Akhtar', rating: 4, text: 'Great introduction to Islamabad for visitors. The Lok Virsa Museum is fascinating. Start the hike early to beat the heat.', photos: [], approved: true },
 ];
 
-module.exports = { LOCATIONS, TRIPS, GUIDES, REVIEWS, IMAGES };
+module.exports = { LOCATIONS, TRIPS, GUIDES, REVIEWS };
