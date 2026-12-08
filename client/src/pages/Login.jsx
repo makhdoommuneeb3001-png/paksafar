@@ -40,7 +40,7 @@ export function SuccessCheck() {
 }
 
 export default function Login() {
-  const { login, toast, user, authReady } = useApp();
+  const { login, login2fa, toast, user, authReady } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   // Where to return after login — set by pages that require an account
@@ -60,6 +60,26 @@ export default function Login() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  // Admin 2FA second step: shown only when the server answers requires2fa.
+  const [step, setStep] = useState('login');
+  const [code, setCode] = useState('');
+  const [tempToken, setTempToken] = useState('');
+  const [mustChange, setMustChange] = useState(false);
+
+  const finishLogin = (r) => {
+    const u = r.user;
+    if (r.mustChangePassword) {
+      setMustChange(true);
+      toast('Please change your password now — the admin panel stays locked until you do.');
+    } else {
+      toast(`Welcome back, ${u.name.split(' ')[0]}!`);
+    }
+    setDone(true);
+    setTimeout(() => {
+      if (r.mustChangePassword) navigate('/dashboard', { replace: true });
+      else goNext(u);
+    }, 900);
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -68,21 +88,60 @@ export default function Login() {
     if (password.length < 6) { setErr('Password must be at least 6 characters.'); return; }
     setBusy(true);
     try {
-      const u = await login(email.trim().toLowerCase(), password);
-      setDone(true);
-      toast(`Welcome back, ${u.name.split(' ')[0]}!`);
-      setTimeout(() => goNext(u), 900);
+      const r = await login(email.trim().toLowerCase(), password);
+      if (r.requires2fa) {
+        // Password was right, but this admin has 2FA on — ask for the code.
+        setTempToken(r.tempToken);
+        setStep('2fa');
+        setBusy(false);
+        return;
+      }
+      finishLogin(r);
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Login failed. Please try again.');
       setBusy(false);
     }
   };
 
+  const submit2fa = async (e) => {
+    e.preventDefault();
+    setErr('');
+    if (!/^\d{6}$/.test(code.trim())) { setErr('Enter the 6-digit code from your authenticator app.'); return; }
+    setBusy(true);
+    try {
+      const r = await login2fa(tempToken, code.trim());
+      finishLogin(r);
+    } catch (e2) {
+      setErr(e2.response?.data?.error || 'Verification failed. Please try again.');
+      setBusy(false);
+    }
+  };
+
   if (done) {
     return (
-      <AuthShell title="Welcome back!" subtitle={from?.pathname ? 'You are logged in — taking you back to your booking…' : 'You are logged in — taking you to your dashboard…'}>
+      <AuthShell title="Welcome back!" subtitle={mustChange ? 'You are logged in — please change your password first…' : from?.pathname ? 'You are logged in — taking you back to your booking…' : 'You are logged in — taking you to your dashboard…'}>
         <SuccessCheck />
         <p className="mt-4 text-center font-display font-bold text-brand-800">Logged in successfully ✓</p>
+      </AuthShell>
+    );
+  }
+
+  if (step === '2fa') {
+    return (
+      <AuthShell title="Two-factor authentication" subtitle="Your admin account has 2FA on — enter the 6-digit code from your authenticator app.">
+        <form onSubmit={submit2fa} noValidate className="space-y-4">
+          {err && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{err}</p>}
+          <div>
+            <label className="label" htmlFor="code">6-digit code</label>
+            <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="123456" className="input text-center text-2xl font-bold tracking-[0.5em]" />
+          </div>
+          <button type="submit" disabled={busy} className="btn-primary w-full !py-3.5 text-base">
+            {busy ? <span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : 'Verify code →'}
+          </button>
+          <p className="text-center text-sm text-slate-600">
+            Wrong password? <button type="button" onClick={() => { setStep('login'); setCode(''); setTempToken(''); }} className="font-bold text-brand-700 hover:underline">Back to login</button>
+          </p>
+        </form>
       </AuthShell>
     );
   }

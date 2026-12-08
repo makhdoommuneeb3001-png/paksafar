@@ -42,7 +42,7 @@ export default function Trips() {
   }, [q, province, sort, interest, days, maxPrice, liveTick]);
 
   useEffect(() => {
-    if (localStorage.getItem('paksafar_token')) apiClient.me().then(({ user }) => setSaved(new Set(user.wishlist || []))).catch(() => {});
+    apiClient.me().then(({ user }) => setSaved(new Set(user.wishlist || []))).catch(() => {}); // cookie auth: me() 401s when logged out, ignored here
   }, []);
 
   const toggleSave = async (id) => {

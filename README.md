@@ -43,7 +43,7 @@ cd server && npm install && node index.js
 cd client && npm install && npm run dev
 ```
 
-Open http://localhost:5173. Admin login: `admin@paksafar.pk` / `Admin123!` (change the password after first login).
+Open http://localhost:5173. Admin login: `admin@paksafar.pk` / the `ADMIN_PASSWORD` you set in env (change the password after first login).
 
 ## Supabase setup (free)
 
@@ -105,4 +105,4 @@ Responsive checks: `node /tmp/responsive-test/test.js` (needs a stock Chromium; 
 ## Admin credentials (change after first login)
 
 - Email: `admin@paksafar.pk`
-- Password: `Admin123!` (or `ADMIN_PASSWORD` from env)
+- Password: the `ADMIN_PASSWORD` from env (never commit a real password)

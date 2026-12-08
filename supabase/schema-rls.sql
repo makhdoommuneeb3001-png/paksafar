@@ -17,6 +17,7 @@ alter table guides enable row level security;
 alter table promo_codes enable row level security;
 alter table price_alerts enable row level security;
 alter table group_departures enable row level security;
+alter table payments enable row level security; -- created by migration-payments.sql; was missing (added 2026-12-09)
 
 -- ============ SERVICE ROLE: full access on every table (explicit) ============
 drop policy if exists "service full access" on locations;
@@ -39,6 +40,8 @@ drop policy if exists "service full access" on price_alerts;
 create policy "service full access" on price_alerts for all to service_role using (true) with check (true);
 drop policy if exists "service full access" on group_departures;
 create policy "service full access" on group_departures for all to service_role using (true) with check (true);
+drop policy if exists "service full access" on payments;
+create policy "service full access" on payments for all to service_role using (true) with check (true);
 
 -- ============ PUBLIC READ (anyone can read public content, nothing else) ============
 drop policy if exists "public read" on locations;

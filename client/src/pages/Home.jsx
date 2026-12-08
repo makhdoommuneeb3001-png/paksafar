@@ -33,7 +33,7 @@ export default function Home() {
     apiClient.trips().then((d) => { setTrips(d.trips); setDeal(d.trips.find((x) => x.deal_of_week) || null); }).catch(() => setTrips([]));
     apiClient.locations().then((d) => setLocations(d.locations)).catch(() => setLocations([]));
     apiClient.reviews().then((d) => setAllReviews(d.reviews || [])).catch(() => setAllReviews([]));
-    if (localStorage.getItem('paksafar_token')) apiClient.me().then(({ user }) => setSaved(new Set(user.wishlist || []))).catch(() => {});
+    apiClient.me().then(({ user }) => setSaved(new Set(user.wishlist || []))).catch(() => {}); // cookie auth: me() 401s when logged out, ignored here
   }, [liveTick]);
 
   // hero parallax + scroll reveals (hand-crafted GSAP timelines)

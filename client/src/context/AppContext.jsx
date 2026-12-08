@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { apiClient } from '../lib/api';
+import { apiClient, ensureCsrfToken } from '../lib/api';
 import { STRINGS } from '../i18n';
 
 const AppCtx = createContext(null);
@@ -39,13 +39,18 @@ export function AppProvider({ children }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem('paksafar_token');
-    if (!token) { setUser(null); return null; }
+    // Session rides in the httpOnly cookie now — no localStorage token to
+    // check. /api/auth/me answers 200 when the cookie is valid, 401 when not.
     try { const { user: u } = await apiClient.me(); setUser(u); return u; }
-    catch { localStorage.removeItem('paksafar_token'); setUser(null); return null; }
+    catch { setUser(null); return null; }
   }, []);
 
   useEffect(() => { refreshUser().finally(() => setAuthReady(true)); }, [refreshUser]);
+
+  // Warm the CSRF token on load so the first POST (login/signup/booking)
+  // already carries its `x-csrf-token` header. Failure is silent — the
+  // axios interceptor retries lazily before the first mutating request.
+  useEffect(() => { ensureCsrfToken().catch(() => {}); }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -83,23 +88,31 @@ export function AppProvider({ children }) {
     };
   }, [user, toast]);
 
+  // Login returns one of:
+  //   { user, mustChangePassword }            — normal login
+  //   { requires2fa: true, tempToken }        — admin with 2FA: finish with login2fa()
+  // The session cookie is set by the server; nothing is stored in localStorage.
   const login = useCallback(async (email, password) => {
-    const { token, user: u } = await apiClient.login({ email, password });
-    localStorage.setItem('paksafar_token', token);
-    setUser(u);
-    return u;
+    const data = await apiClient.login({ email, password });
+    if (data.requires2fa) return { requires2fa: true, tempToken: data.tempToken };
+    setUser(data.user);
+    return { user: data.user, mustChangePassword: !!data.mustChangePassword };
+  }, []);
+  const login2fa = useCallback(async (tempToken, code) => {
+    const data = await apiClient.login2fa({ tempToken, code });
+    setUser(data.user);
+    return { user: data.user, mustChangePassword: !!data.mustChangePassword };
   }, []);
   const signup = useCallback(async (body) => {
-    const { token, user: u } = await apiClient.signup(body);
-    localStorage.setItem('paksafar_token', token);
+    const { user: u } = await apiClient.signup(body);
     setUser(u);
     return u;
   }, []);
-  const logout = useCallback(() => {
-    localStorage.removeItem('paksafar_token');
+  const logout = useCallback(async () => {
+    try { await apiClient.logout(); } catch { /* cookie may already be gone */ }
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, setUser, authReady, lang, setLang, t, toast, toasts, login, signup, logout, refreshUser, liveTick }), [user, authReady, lang, t, toast, toasts, login, signup, logout, refreshUser, liveTick]);
+  const value = useMemo(() => ({ user, setUser, authReady, lang, setLang, t, toast, toasts, login, login2fa, signup, logout, refreshUser, liveTick }), [user, authReady, lang, t, toast, toasts, login, login2fa, signup, logout, refreshUser, liveTick]);
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

@@ -20,14 +20,18 @@ export default function Signup() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const strength = password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : 3;
+  // Password policy (matches the server): min 8 characters, at least one
+  // letter and one number.
+  const hasLetter = /[A-Za-z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const strength = password.length === 0 ? 0 : (password.length < 8 || !hasLetter || !hasNumber) ? 1 : password.length < 12 ? 2 : 3;
 
   const submit = async (e) => {
     e.preventDefault();
     setErr('');
     if (name.trim().length < 2) { setErr('Please enter your full name.'); return; }
     if (!/^\S+@\S+\.\S+$/.test(email)) { setErr('Please enter a valid email address.'); return; }
-    if (password.length < 6) { setErr('Password must be at least 6 characters.'); return; }
+    if (password.length < 8 || !hasLetter || !hasNumber) { setErr('Password must be at least 8 characters with at least one letter and one number.'); return; }
     if (password !== confirm) { setErr('Passwords do not match.'); return; }
     setBusy(true);
     try {
@@ -69,7 +73,7 @@ export default function Signup() {
         <div>
           <label className="label" htmlFor="password">Password</label>
           <div className="relative">
-            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" autoComplete="new-password" className="input pr-16" />
+            <input id="password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters, one letter + one number" autoComplete="new-password" className="input pr-16" />
             <button type="button" onClick={() => setShowPw(!showPw)} className="-mr-1 px-2 py-2 absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-brand-700">{showPw ? 'Hide' : 'Show'}</button>
           </div>
           {password.length > 0 && (
@@ -77,7 +81,7 @@ export default function Signup() {
               {[1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= strength ? (strength === 1 ? 'bg-red-400' : strength === 2 ? 'bg-sun-400' : 'bg-brand-500') : 'bg-slate-200'}`} />)}
             </div>
           )}
-          {password.length > 0 && <p className="mt-1 text-xs text-slate-500">{strength === 1 ? 'Weak — use 6+ characters.' : strength === 2 ? 'Good password.' : 'Strong password. Nice!'}</p>}
+          {password.length > 0 && <p className="mt-1 text-xs text-slate-500">{strength === 1 ? 'Weak — use 8+ characters with at least one letter and one number.' : strength === 2 ? 'Good password.' : 'Strong password. Nice!'}</p>}
         </div>
         <div>
           <label className="label" htmlFor="confirm">Confirm password</label>

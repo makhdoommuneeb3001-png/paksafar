@@ -1,10 +1,36 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '' });
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '', withCredentials: true }); // cookies (session + CSRF) travel with every request — same origin on Vercel, /api proxy in dev
 
-api.interceptors.request.use((cfg) => {
-  const token = localStorage.getItem('paksafar_token');
-  if (token) cfg.headers.Authorization = `Bearer ${token}`;
+// ---- CSRF (double-submit cookie, agreed interface) ----
+// Server issues the token at GET /api/auth/csrf (sets non-httpOnly cookie
+// `paksafar_csrf` + returns { csrfToken }); the client sends it back as the
+// `x-csrf-token` header on every POST / PUT / PATCH / DELETE. The token is
+// fetched lazily once and cached. If the endpoint is unavailable (e.g. an
+// older server), requests still go through without the header rather than
+// breaking login/signup — enforcement is server-side once wired.
+let csrfToken = null;
+let csrfPromise = null;
+export async function ensureCsrfToken() {
+  if (csrfToken) return csrfToken;
+  if (!csrfPromise) {
+    csrfPromise = api.get('/api/auth/csrf')
+      .then((r) => { csrfToken = r.data && r.data.csrfToken ? r.data.csrfToken : null; return csrfToken; })
+      .catch(() => null)
+      .finally(() => { csrfPromise = null; });
+  }
+  return csrfPromise;
+}
+
+api.interceptors.request.use(async (cfg) => {
+  // Auth rides in the httpOnly paksafar_token cookie now (set by the server
+  // on login/signup) — the client never reads or sends the token itself.
+  // The Bearer fallback stays server-side for older clients only.
+  const method = (cfg.method || 'get').toLowerCase();
+  if (method === 'post' || method === 'put' || method === 'patch' || method === 'delete') {
+    const csrf = await ensureCsrfToken();
+    if (csrf) cfg.headers['x-csrf-token'] = csrf;
+  }
   return cfg;
 });
 
@@ -26,6 +52,8 @@ export const apiClient = {
   weather: (lat, lng, name) => get('/api/weather', { lat, lng, name }),
   signup: (body) => post('/api/auth/signup', body),
   login: (body) => post('/api/auth/login', body),
+  login2fa: (body) => post('/api/auth/login/2fa', body),
+  logout: () => post('/api/auth/logout', {}),
   me: () => get('/api/auth/me'),
   changePassword: (body) => post('/api/auth/change-password', body),
   myBookings: () => get('/api/me/bookings'),

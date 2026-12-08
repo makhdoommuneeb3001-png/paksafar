@@ -5,28 +5,59 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const { db } = require('./src/lib/store');
 const { broadcast, notifyUser } = require('./src/lib/realtime');
-const { signToken, hashPassword, checkPassword, authRequired, adminRequired } = require('./src/lib/auth');
+const { signToken, hashPassword, checkPassword, authRequired, adminRequired, setAuthCookie, clearAuthCookie, sign2faToken, verify2faToken, passwordPolicyError } = require('./src/lib/auth');
+const { getCsrfToken, csrfProtection } = require('./src/lib/csrf');
+const { authLoginLimiter, auth2faLimiter, authSignupLimiter, bookingLimiter, adminLimiter } = require('./src/lib/ratelimit');
+const { generateTotpSecret, verifyTotp, otpauthUrl } = require('./src/lib/totp');
+const { corsOptions, securityHeaders } = require('./src/lib/security');
 
 const app = express();
 
-app.use(cors());
+// Vercel sits in front of the app: trust the first proxy so req.ip is the
+// real client IP (the rate limiters key on it), not the edge proxy's.
+app.set('trust proxy', 1);
+app.use(securityHeaders);
+app.use(cors(corsOptions));
+app.use(cookieParser()); // parses the paksafar_token session cookie (authRequired)
 app.use(express.json({ limit: '2mb' }));
+// Rate limits, per IP (exact paths — /api/auth/login must NOT also swallow
+// /api/auth/login/2fa, which has its own budget).
+app.use((req, res, next) => (req.path === '/api/auth/login' ? authLoginLimiter(req, res, next) : next()));
+app.use((req, res, next) => (req.path === '/api/auth/login/2fa' ? auth2faLimiter(req, res, next) : next()));
+app.use((req, res, next) => (req.path === '/api/auth/signup' ? authSignupLimiter(req, res, next) : next()));
+app.use('/api/bookings', bookingLimiter);
+app.use('/api/payments', bookingLimiter);
+app.use('/api/admin', adminLimiter);
+// CSRF double-submit check on every state-changing request (GET/HEAD/OPTIONS
+// skip; /api/auth/csrf itself is skipped). The client sends the token as the
+// x-csrf-token header — see server/src/lib/csrf.js.
+app.use(csrfProtection);
 
 const PORT = process.env.PORT || 5000;
 const MAX_TRAVELLERS = 30; // the old 8-person cap must NEVER come back
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@paksafar.pk';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin123!';
+// No default password: if ADMIN_PASSWORD is unset, no admin is seeded at
+// all (see ensureAdmin) — never create an account with a known password.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 // ---------- helpers ----------
 const ok = (res, data) => res.json({ ok: true, ...data });
-const fail = (res, code, msg) => res.status(code).json({ ok: false, error: msg });
+// 5xx errors never leak internals (DB messages, stack hints) to the client —
+// the real error stays in the server log; the client gets a generic message.
+const fail = (res, code, msg) => {
+  if (code >= 500) console.error('[api] error:', msg);
+  return res.status(code).json({ ok: false, error: code >= 500 ? 'Something went wrong. Please try again.' : msg });
+};
 const slugify = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function publicUser(u) {
   if (!u) return null;
-  const { password_hash, ...rest } = u;
+  // Never leak the password hash or the TOTP secret — totp_enabled may stay,
+  // the client needs it to show whether 2FA is on.
+  const { password_hash, totp_secret, ...rest } = u;
   return rest;
 }
 function bookingCode() {
@@ -173,17 +204,29 @@ async function refreshBookingStatus(booking) {
 // invocation does not freeze before the event leaves.
 
 // ---------- startup: ensure admin exists ----------
+// Seeded ONLY when ADMIN_PASSWORD is set in the environment. If it is
+// missing, no admin is created at all (and a clear warning is logged) —
+// never seed an account with a known/default password. The seeded admin
+// must change the password on first login (must_change_password), and the
+// same flag is backfilled onto a legacy admin row that predates it (the
+// old default password is public in git history).
 async function ensureAdmin() {
   try {
     const users = await db.users.list();
     const existing = users.find((u) => u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
     if (!existing) {
+      if (!ADMIN_PASSWORD) {
+        console.warn('[seed] ADMIN_PASSWORD is not set — no admin account seeded. Set ADMIN_PASSWORD in the environment to create one.');
+        return;
+      }
       await db.users.create({
         id: 'user-admin', name: 'PakSafar Admin', email: ADMIN_EMAIL,
         password_hash: await hashPassword(ADMIN_PASSWORD), phone: '',
-        role: 'admin', wishlist: [], blocked: false,
+        role: 'admin', wishlist: [], blocked: false, must_change_password: true,
       });
       console.log('[seed] admin account created:', ADMIN_EMAIL, '(change the password after first login)');
+    } else if (existing.must_change_password !== false) {
+      await db.users.update(existing.id, { must_change_password: true });
     }
   } catch (e) { console.error('[seed] admin check failed:', e.message); }
 }
@@ -205,7 +248,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.get('/api/payments/config', (req, res) => {
+// Wallet numbers / bank details are only shown to a signed-in user on the
+// Booking page (booking requires login) — never to anonymous visitors.
+app.get('/api/payments/config', authRequired, (req, res) => {
   res.json({
     ok: true,
     methods: {
@@ -337,12 +382,21 @@ app.get('/api/departures', async (req, res) => {
 });
 
 // ---------- public: weather (honest unavailable state without a key) ----------
+// SSRF guard: the upstream host is fixed (api.openweathermap.org) and lat/lng
+// come from the query string, so they are validated as numbers in range
+// BEFORE anything is fetched — an out-of-range or non-numeric value is
+// rejected, never interpolated into the URL.
 app.get('/api/weather', async (req, res) => {
   const { lat, lng, name } = req.query;
+  const latN = Number(lat);
+  const lngN = Number(lng);
+  if (!Number.isFinite(latN) || latN < -90 || latN > 90 || !Number.isFinite(lngN) || lngN < -180 || lngN > 180) {
+    return fail(res, 400, 'Invalid coordinates: lat must be between -90 and 90, lng between -180 and 180.');
+  }
   const key = process.env.OPENWEATHER_API_KEY;
   if (!key) return res.json({ ok: true, available: false, reason: 'Weather service not configured yet — no API key. Showing season info instead.' });
   try {
-    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&units=metric&appid=${key}`;
+    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${latN}&lon=${lngN}&units=metric&appid=${key}`;
     const r = await fetch(url);
     if (!r.ok) return res.json({ ok: true, available: false, reason: 'Weather service returned an error.' });
     const j = await r.json();
@@ -355,12 +409,15 @@ app.post('/api/auth/signup', async (req, res) => {
   try {
     const { name, email, password, phone } = req.body || {};
     if (!name || !email || !password) return fail(res, 400, 'Name, email and password are required.');
-    if (password.length < 6) return fail(res, 400, 'Password must be at least 6 characters.');
+    const pwErr = passwordPolicyError(password);
+    if (pwErr) return fail(res, 400, pwErr);
     if (!/^\S+@\S+\.\S+$/.test(email)) return fail(res, 400, 'Please enter a valid email address.');
     const users = await db.users.list();
     if (users.some((u) => u.email.toLowerCase() === email.toLowerCase())) return fail(res, 400, 'An account with this email already exists. Try logging in.');
     const user = await db.users.create({ id: db.uid('user'), name: name.trim(), email: email.trim().toLowerCase(), password_hash: await hashPassword(password), phone: phone || '', role: 'user', wishlist: [], blocked: false });
-    ok(res, { token: signToken(user), user: publicUser(user) });
+    const token = signToken(user);
+    setAuthCookie(res, token);
+    ok(res, { token, user: publicUser(user) });
   } catch (e) { fail(res, 500, e.message); }
 });
 
@@ -374,9 +431,49 @@ app.post('/api/auth/login', async (req, res) => {
     if (user.blocked) return fail(res, 403, 'This account has been blocked. Please contact support.');
     if (user.deleted_at) return fail(res, 400, 'This account was deleted.');
     if (!(await checkPassword(password, user.password_hash))) return fail(res, 400, 'Wrong password. Please try again.');
-    ok(res, { token: signToken(user), user: publicUser(user) });
+    if (user.role === 'admin' && user.totp_enabled) {
+      // Admin 2FA is on: no session yet — the client must complete the second
+      // step (POST /api/auth/login/2fa) with the 5-minute temp token.
+      return ok(res, { requires2fa: true, tempToken: sign2faToken(user) });
+    }
+    const token = signToken(user);
+    setAuthCookie(res, token);
+    ok(res, { token, user: publicUser(user), mustChangePassword: !!user.must_change_password });
   } catch (e) { fail(res, 500, e.message); }
 });
+
+// Admin 2FA second step: exchange the 5-minute temp token + 6-digit code for
+// a full session. Users without 2FA never hit this endpoint.
+app.post('/api/auth/login/2fa', async (req, res) => {
+  try {
+    const { tempToken, code } = req.body || {};
+    if (!tempToken || !code) return fail(res, 400, 'Verification code is required.');
+    let payload;
+    try { payload = verify2faToken(tempToken); }
+    catch { return fail(res, 400, 'This verification session expired — please log in again.'); }
+    const user = await db.users.get(payload.id);
+    if (!user || user.deleted_at) return fail(res, 400, 'Account not found.');
+    if (user.blocked) return fail(res, 403, 'This account has been blocked. Please contact support.');
+    if (!user.totp_enabled || !user.totp_secret) return fail(res, 400, 'Two-factor authentication is not enabled for this account.');
+    if (!verifyTotp(user.totp_secret, code)) return fail(res, 400, 'Wrong code. Please try again.');
+    const token = signToken(user);
+    setAuthCookie(res, token);
+    ok(res, { token, user: publicUser(user), mustChangePassword: !!user.must_change_password });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+// Logout: clears the httpOnly session cookie (client JS cannot clear it itself).
+app.post('/api/auth/logout', (req, res) => {
+  clearAuthCookie(res);
+  ok(res, { message: 'Logged out.' });
+});
+
+// CSRF token issue (agreed interface): sets non-httpOnly cookie
+// `paksafar_csrf` + returns { csrfToken }. The client sends it back as the
+// `x-csrf-token` header on state-changing requests. Enforcement lives in
+// csrfProtection (server/src/lib/csrf.js) — wired by Agent A in the top
+// middleware; this route itself is skipped by that middleware.
+app.get('/api/auth/csrf', getCsrfToken);
 
 app.get('/api/auth/me', authRequired, async (req, res) => {
   try {
@@ -389,10 +486,11 @@ app.get('/api/auth/me', authRequired, async (req, res) => {
 app.post('/api/auth/change-password', authRequired, async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body || {};
-    if (!newPassword || newPassword.length < 6) return fail(res, 400, 'New password must be at least 6 characters.');
+    const pwErr = passwordPolicyError(newPassword);
+    if (pwErr) return fail(res, 400, pwErr);
     const user = await db.users.get(req.user.id);
     if (!(await checkPassword(currentPassword || '', user.password_hash))) return fail(res, 400, 'Current password is wrong.');
-    await db.users.update(user.id, { password_hash: await hashPassword(newPassword) });
+    await db.users.update(user.id, { password_hash: await hashPassword(newPassword), must_change_password: false });
     ok(res, { message: 'Password changed.' });
   } catch (e) { fail(res, 500, e.message); }
 });
@@ -546,11 +644,15 @@ app.post('/api/bookings', authRequired, async (req, res) => {
   } catch (e) { fail(res, 500, e.message); }
 });
 
-app.get('/api/bookings/:code', async (req, res) => {
+// BOLA: a booking code is NOT a secret — it used to be publicly lookable.
+// Now: login required, and only the booking's owner or an admin may read it
+// (with its payments and payment summary). Anyone else gets 403.
+app.get('/api/bookings/:code', authRequired, async (req, res) => {
   try {
     const bookings = await db.bookings.list();
     let b = bookings.find((x) => x.booking_code === req.params.code);
     if (!b) return fail(res, 404, 'Booking not found.');
+    if (req.user.role !== 'admin' && b.user_id !== req.user.id) return fail(res, 403, 'Not your booking.');
     b = await withTravellerName(b);
     const trip = await db.trips.get(b.trip_id);
     const payments = await paymentsForBooking(b.id);
@@ -574,12 +676,13 @@ app.post('/api/bookings/:id/payments', authRequired, async (req, res) => {
     const err = validatePayment(b, payments, { traveller_index, amount });
     if (err) return fail(res, 400, err);
     let status = 'pending';
-    if (method === 'card' && transaction_id && String(transaction_id).startsWith('pi_') && process.env.STRIPE_SECRET_KEY) {
+    if (method === 'card' && transaction_id && /^pi_[A-Za-z0-9]+$/.test(String(transaction_id)) && process.env.STRIPE_SECRET_KEY) {
       // Card payments are marked verified ONLY after the PaymentIntent is
       // confirmed with Stripe server-side — a pi_ id alone is not proof.
       try {
         const r = await fetch(`https://api.stripe.com/v1/payment_intents/${encodeURIComponent(transaction_id)}`, {
           headers: { Authorization: 'Basic ' + Buffer.from(process.env.STRIPE_SECRET_KEY + ':').toString('base64') },
+          signal: AbortSignal.timeout(10000), // never hang the request on a slow Stripe
         });
         const j = await r.json();
         if (r.ok && j.status === 'succeeded' && Number(j.amount) === Math.round(Number(amount) * 100)) status = 'verified';
@@ -628,15 +731,19 @@ app.post('/api/bookings/:id/cancel', authRequired, async (req, res) => {
 });
 
 // Stripe test-mode: create a PaymentIntent (server-side, secret key never leaves the server)
-app.post('/api/payments/card-intent', async (req, res) => {
+// BOLA: was PUBLIC — anyone could mint PaymentIntents. Now login required,
+// and the amount is validated: a whole number of rupees, PKR 50–1,000,000.
+app.post('/api/payments/card-intent', authRequired, async (req, res) => {
   try {
     const { amount } = req.body || {};
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) return fail(res, 400, 'Card payment is not set up yet (Stripe test keys missing).');
-    if (!amount || amount < 50) return fail(res, 400, 'Invalid amount.');
-    const params = new URLSearchParams({ amount: String(Math.round(amount * 100)), currency: 'pkr', 'payment_method_types[]': 'card' });
+    const amt = Number(amount);
+    if (!Number.isFinite(amt) || !Number.isInteger(amt) || amt < 50 || amt > 1000000) return fail(res, 400, 'Amount must be a whole number of rupees from PKR 50 to PKR 1,000,000.');
+    const params = new URLSearchParams({ amount: String(Math.round(amt * 100)), currency: 'pkr', 'payment_method_types[]': 'card' });
     const r = await fetch('https://api.stripe.com/v1/payment_intents', {
       method: 'POST', headers: { Authorization: 'Basic ' + Buffer.from(key + ':').toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: params,
+      signal: AbortSignal.timeout(10000), // never hang the request on a slow Stripe
     });
     const j = await r.json();
     if (!r.ok) return fail(res, 400, 'Card payment failed to start: ' + (j.error ? j.error.message : 'Stripe error'));
@@ -668,6 +775,44 @@ app.get('/api/admin/overview', adminRequired, async (req, res) => {
     const partiallyPaid = bookings.filter((b) => b.status === 'Partially Paid').length;
     const pendingPaymentRecords = allPayments.filter((p) => p.status === 'pending').length;
     ok(res, { totals: { trips: trips.length, bookings: bookings.length, users: users.length, reviews: reviews.length, revenue, pendingPayments: pending, partiallyPaid, pendingPaymentRecords }, recentBookings: bookings.slice(0, 8) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+// ---------- admin: two-factor authentication (TOTP, RFC 6238) ----------
+// setup stores a fresh secret as pending (totp_enabled stays false until
+// verify succeeds with a code from the authenticator app); verify enables
+// it; disable needs the current password and clears the secret.
+// The secret is returned ONLY here, to the logged-in admin enrolling their
+// own authenticator — publicUser() strips it from every other response.
+app.post('/api/admin/2fa/setup', adminRequired, async (req, res) => {
+  try {
+    const user = await db.users.get(req.user.id);
+    if (!user) return fail(res, 404, 'User not found.');
+    const secret = generateTotpSecret();
+    await db.users.update(user.id, { totp_secret: secret, totp_enabled: false });
+    ok(res, { secret, otpauthUrl: otpauthUrl({ secret, email: user.email }) });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.post('/api/admin/2fa/verify', adminRequired, async (req, res) => {
+  try {
+    const { code } = req.body || {};
+    const user = await db.users.get(req.user.id);
+    if (!user || !user.totp_secret) return fail(res, 400, 'Run setup first to get a secret.');
+    if (!verifyTotp(user.totp_secret, code)) return fail(res, 400, 'Wrong code. Please try again.');
+    await db.users.update(user.id, { totp_enabled: true });
+    ok(res, { message: 'Two-factor authentication is now on for your admin account.' });
+  } catch (e) { fail(res, 500, e.message); }
+});
+
+app.post('/api/admin/2fa/disable', adminRequired, async (req, res) => {
+  try {
+    const { password } = req.body || {};
+    const user = await db.users.get(req.user.id);
+    if (!user) return fail(res, 404, 'User not found.');
+    if (!(await checkPassword(password || '', user.password_hash))) return fail(res, 400, 'Current password is wrong.');
+    await db.users.update(user.id, { totp_enabled: false, totp_secret: null });
+    ok(res, { message: 'Two-factor authentication is off.' });
   } catch (e) { fail(res, 500, e.message); }
 });
 
@@ -729,6 +874,9 @@ app.get('/api/admin/:collection', adminRequired, async (req, res) => {
     const includeDeleted = req.query.trash === '1';
     const items = await col.list(includeDeleted);
     let out = includeDeleted ? items.filter((i) => i.deleted_at) : items;
+    // Users never leave the server with password hashes or TOTP secrets —
+    // publicUser() strips both (admin console included).
+    if (req.params.collection === 'users') out = out.map((u) => publicUser(u));
     // Bookings carry their live per-person payment summary so the admin sees
     // paid / remaining at a glance without opening each booking.
     if (req.params.collection === 'bookings') {
@@ -840,6 +988,18 @@ app.post('/api/admin/bookings/:id/confirm', adminRequired, async (req, res) => {
 
 // Unknown API route — JSON, not Express's default HTML 404 page.
 app.use('/api', (req, res) => fail(res, 404, 'API route not found.'));
+
+// Final error handler — must be last. Uncaught errors return a generic
+// message in production so DB / stack details never leak to the client;
+// the real error stays in the server logs only.
+app.use((err, req, res, next) => {
+  console.error('[paksafar] unhandled error:', err && err.message ? err.message : err);
+  const status = (err && Number.isInteger(err.status)) ? err.status : 500;
+  const message = process.env.NODE_ENV === 'production'
+    ? 'Something went wrong. Please try again.'
+    : (err && err.message ? err.message : 'Internal server error.');
+  res.status(status).json({ ok: false, error: message });
+});
 
 // ---------- module entry ----------
 // One-time init: verify the DB backend + make sure the admin exists.
