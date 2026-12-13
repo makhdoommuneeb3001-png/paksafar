@@ -83,6 +83,15 @@ const PHOTO_CREDITS = [
     { subject: "Baltit Fort, Karimabad", author: "Fassifarooq", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Baltit_Fort,_Karimabad,_Hunza,_Gilgit_Baltistan.jpg" },
     { subject: "Khunjerab Pass", author: "Sheikh Danish Ejaz", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Khunjerab_Pass_Karakorum.jpg" },
   ] },
+  { trip: "Regions (home page cards)", photos: [
+    { subject: "Islamabad — Faisal Mosque", author: "Fassifarooq", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Faisal_Mosque,_Islamabad_III.jpg" },
+    { subject: "Azad Jammu & Kashmir — Arang Kel, Neelum Valley", author: "Haiderrizwan5", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Arang_Kel_in_May_2017.jpg" },
+    { subject: "Balochistan — Kund Malir beach", author: "Furqanlw", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Kund_Malir_Beach,_Balochistan.jpg" },
+    { subject: "Sindh — Mohenjo-daro", author: "Saqib Qayyum", licence: "CC BY-SA 3.0", file: "https://commons.wikimedia.org/wiki/File:Mohenjo-daro.jpg" },
+    { subject: "Punjab — Badshahi Mosque, Lahore", author: "Fassifarooq", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Badshahi_Mosque,_Lahore_I.jpg" },
+    { subject: "Khyber Pakhtunkhwa — Lake Saif-ul-Malook", author: "Syedmubashirabbas", licence: "CC BY-SA 3.0", file: "https://commons.wikimedia.org/wiki/File:Saif_ul_Malook_Pakistan.jpg" },
+    { subject: "Gilgit-Baltistan — Attabad Lake, Hunza", author: "Hassanzealous", licence: "CC BY-SA 4.0", file: "https://commons.wikimedia.org/wiki/File:Attabad_Lake,_Hunza_Pakistan.jpg" },
+  ] },
 ];
 
 
@@ -129,7 +138,7 @@ export default function About() {
         <h2 className="font-display text-2xl font-extrabold text-slate-900">Photo credits</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Every photo on PakSafar is a real photo of the actual place it shows — no stock from outside Pakistan.
-          All 52 trip photos come from Wikimedia Commons, shared under Creative Commons licences.
+          All 52 trip photos and the 7 region photos come from Wikimedia Commons, shared under Creative Commons licences.
           Thank you to the photographers who shared their work:
         </p>
         <div className="mt-4 space-y-4">

@@ -94,3 +94,13 @@ Licences: 42× CC BY-SA 4.0, 6× CC BY-SA 3.0, 2× CC BY 2.0, 2× CC0. CC BY / C
 - "Passu Cones" — Musab243 (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Passu_Cones,_Pakistan.jpg](https://commons.wikimedia.org/wiki/File:Passu_Cones,_Pakistan.jpg)
 - "Baltit Fort, Karimabad" — Fassifarooq (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Baltit_Fort,_Karimabad,_Hunza,_Gilgit_Baltistan.jpg](https://commons.wikimedia.org/wiki/File:Baltit_Fort,_Karimabad,_Hunza,_Gilgit_Baltistan.jpg)
 - "Khunjerab Pass" — Sheikh Danish Ejaz (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Khunjerab_Pass_Karakorum.jpg](https://commons.wikimedia.org/wiki/File:Khunjerab_Pass_Karakorum.jpg)
+
+## Regions (home page cards)
+
+- "Islamabad — Faisal Mosque" — Fassifarooq (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Faisal_Mosque,_Islamabad_III.jpg](https://commons.wikimedia.org/wiki/File:Faisal_Mosque,_Islamabad_III.jpg)
+- "Azad Jammu & Kashmir — Arang Kel, Neelum Valley" — Haiderrizwan5 (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Arang_Kel_in_May_2017.jpg](https://commons.wikimedia.org/wiki/File:Arang_Kel_in_May_2017.jpg)
+- "Balochistan — Kund Malir beach" — Furqanlw (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Kund_Malir_Beach,_Balochistan.jpg](https://commons.wikimedia.org/wiki/File:Kund_Malir_Beach,_Balochistan.jpg)
+- "Sindh — Mohenjo-daro" — Saqib Qayyum (CC BY-SA 3.0) — [https://commons.wikimedia.org/wiki/File:Mohenjo-daro.jpg](https://commons.wikimedia.org/wiki/File:Mohenjo-daro.jpg)
+- "Punjab — Badshahi Mosque, Lahore" — Fassifarooq (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Badshahi_Mosque,_Lahore_I.jpg](https://commons.wikimedia.org/wiki/File:Badshahi_Mosque,_Lahore_I.jpg)
+- "Khyber Pakhtunkhwa — Lake Saif-ul-Malook" — Syedmubashirabbas (CC BY-SA 3.0) — [https://commons.wikimedia.org/wiki/File:Saif_ul_Malook_Pakistan.jpg](https://commons.wikimedia.org/wiki/File:Saif_ul_Malook_Pakistan.jpg)
+- "Gilgit-Baltistan — Attabad Lake, Hunza" — Hassanzealous (CC BY-SA 4.0) — [https://commons.wikimedia.org/wiki/File:Attabad_Lake,_Hunza_Pakistan.jpg](https://commons.wikimedia.org/wiki/File:Attabad_Lake,_Hunza_Pakistan.jpg)

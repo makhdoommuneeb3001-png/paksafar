@@ -7,6 +7,7 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const { db } = require('./src/lib/store');
+const { LOCATIONS: SEED_LOCATIONS } = require('./src/lib/seed');
 const { broadcast, notifyUser } = require('./src/lib/realtime');
 const { signToken, hashPassword, checkPassword, authRequired, adminRequired, setAuthCookie, clearAuthCookie, sign2faToken, verify2faToken, passwordPolicyError } = require('./src/lib/auth');
 const { getCsrfToken, csrfProtection } = require('./src/lib/csrf');
@@ -229,6 +230,26 @@ async function ensureAdmin() {
       await db.users.update(existing.id, { must_change_password: true });
     }
   } catch (e) { console.error('[seed] admin check failed:', e.message); }
+}
+
+
+// One-time data fix (2026-12-13): the 7 region/location rows in the DB still
+// pointed at foreign Unsplash stock photos (CSP-blocked and against the
+// real-Pakistan-photos rule), while the seed already carries verified real
+// Wikimedia Commons photos of the actual places. Replace ONLY location
+// images that still point at Unsplash; once fixed this is a no-op and it
+// never touches admin-chosen images, trips, bookings or anything else.
+async function fixLocationImages() {
+  try {
+    const rows = await db.locations.list();
+    for (const seedLoc of SEED_LOCATIONS) {
+      const row = rows.find((r) => r.id === seedLoc.id);
+      if (row && typeof row.image === 'string' && row.image.includes('unsplash.com')) {
+        await db.locations.update(row.id, { image: seedLoc.image });
+        console.log('[seed] location image fixed:', row.id);
+      }
+    }
+  } catch (e) { console.error('[seed] location image fix failed:', e.message); }
 }
 
 // ---------- health ----------
@@ -1011,6 +1032,7 @@ function ready() {
     readyPromise = (async () => {
       try { await db.probe(); } catch (e) { console.error('[paksafar] db probe failed:', e.message); }
       try { await ensureAdmin(); } catch (e) { console.error('[paksafar] ensureAdmin failed:', e.message); }
+      try { await fixLocationImages(); } catch (e) { console.error('[paksafar] fixLocationImages failed:', e.message); }
     })();
   }
   return readyPromise;

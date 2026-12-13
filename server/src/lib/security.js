@@ -47,7 +47,7 @@ function securityHeaders(req, res, next) {
       "script-src 'self' https://js.stripe.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: https://upload.wikimedia.org https://*.tile.openstreetmap.org https://unpkg.com",
+      "img-src 'self' data: https://upload.wikimedia.org https://thumb.wikimedia.org https://*.tile.openstreetmap.org https://unpkg.com",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com",
       "frame-src 'self' https://js.stripe.com",
       "object-src 'none'",
