@@ -38,7 +38,8 @@ async function sharedHit(key, windowMs) {
     });
     if (!res.ok) return null;
     const data = await res.json();
-    const results = data && data.result;
+    // Upstash /pipeline returns a bare JSON array: [{"result":1},...]
+    const results = Array.isArray(data) ? data : data && data.result;
     if (!Array.isArray(results) || results.length < 3) return null;
     const count = Number(results[0] && results[0].result);
     const ttlMs = Number(results[2] && results[2].result);
